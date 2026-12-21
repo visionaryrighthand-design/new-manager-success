@@ -51,7 +51,7 @@ for (const sectionId of SECTION_IDS) {
       await expect(lessonPage.getByRole('button', { name: /^transcript/i }).first()).toBeVisible();
     } else {
       await expect(lessonPage.locator('video')).toHaveCount(0);
-      await expect(videoCard).toContainText(/not filmed yet/i);
+      await expect(videoCard).toContainText(/no video yet/i);
       // The fallback has to be the lesson, not an apology.
       const text = await videoCard.innerText();
       expect(text.replace(/\s+/g, ' ').length).toBeGreaterThan(400);

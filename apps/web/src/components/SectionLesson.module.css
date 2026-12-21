@@ -851,7 +851,9 @@
 .stageStrip li {
   counter-increment: stage;
   display: flex;
-  align-items: baseline;
+  /* Centre, not baseline: the number badge is a grid box, and baseline
+     alignment pushed the circle up off its own digit. */
+  align-items: center;
   gap: var(--nms-space-3);
   padding: var(--nms-space-2) var(--nms-space-3);
   border-radius: var(--nms-radius-sm);
@@ -861,15 +863,18 @@
 .stageStrip li::before {
   content: counter(stage);
   flex: 0 0 auto;
-  width: 1.4em;
-  height: 1.4em;
+  /* A fixed box and line-height 1. The inherited body line-height is
+     taller than the circle, which pushed the digit out of the bottom. */
+  width: 1.375rem;
+  height: 1.375rem;
+  line-height: 1;
   display: grid;
   place-items: center;
   border-radius: var(--nms-radius-pill);
   background: var(--nms-color-accent-soft);
   color: var(--nms-color-accent-text);
   font-family: var(--nms-font-mono);
-  font-size: 0.65rem;
+  font-size: 0.7rem;
   font-weight: 700;
 }
 
@@ -1068,4 +1073,19 @@
 }
 .examReviewSource {
   color: var(--nms-color-fg-subtle);
+}
+
+/* "Swipe up" is a touch gesture. With a mouse or trackpad the same cue
+   says "Scroll down". Both are in the markup; one is shown. */
+.cuePointer {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cueTouch {
+    display: none;
+  }
+  .cuePointer {
+    display: inline;
+  }
 }

@@ -327,7 +327,7 @@ function VideoCard({ section, isActive }: { section: Section; isActive: boolean 
       <article className={styles.reading}>
         <span className={styles.readingRule} aria-hidden />
         <h2 className={styles.readingTitle}>{section.title}</h2>
-        <p className={styles.readingMeta}>Script · film not shot yet</p>
+        <p className={styles.readingMeta}>Script · no video yet</p>
         {script.map((para, i) => (
           <p key={i} className={styles.readingBody}>
             {para}

@@ -364,10 +364,13 @@ function isCorrect(question: QuizQuestion, optionId: string): boolean {
  */
 function stagesFor(section: Section): ReadonlyArray<{ name: string; what: string }> {
   return [
-    { name: 'Watch', what: 'The film' },
+    // A section with no video yet shows its script, so it is read, not watched.
+    isFilmed(section) ? { name: 'Watch', what: 'The video' } : { name: 'Read', what: 'The script' },
     {
       name: 'Practice',
-      what: section.curveballs?.length ? 'Real situations, and what each move costs' : 'Questions, with answers',
+      what: section.curveballs?.length
+        ? 'Real situations, and what each move costs'
+        : 'Questions with feedback',
     },
     { name: 'Apply', what: 'One real task at work' },
   ];
@@ -534,7 +537,14 @@ export function SwipeCue({ children = 'Swipe up', loud = false }: { children?: s
         <span>⌃</span>
         <span>⌃</span>
       </span>
-      {children}
+      {children === 'Swipe up' ? (
+        <>
+          <span className={styles.cueTouch}>Swipe up</span>
+          <span className={styles.cuePointer}>Scroll down</span>
+        </>
+      ) : (
+        children
+      )}
     </p>
   );
 }
@@ -648,7 +658,7 @@ function VideoCard({
            * they would otherwise have watched, then answers the same quiz.
            */
           <div className={styles.scriptFallback}>
-            <p className={styles.scriptNote}>Not filmed yet. Here is the script.</p>
+            <p className={styles.scriptNote}>No video yet. Here is the script.</p>
             <div className={styles.scriptBody}>
               <TranscriptBody blocks={transcript.blocks} />
             </div>
@@ -797,7 +807,7 @@ function QuizCard({
         <SwipeCue>
           {isCheck
             ? position === total
-              ? 'Back to the film'
+              ? 'Back to the video'
               : 'Next check'
             : position === total
               ? 'See your score'
