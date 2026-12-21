@@ -240,6 +240,31 @@ export interface ApplyTask {
   managerPrompt: string;
 }
 
+/**
+ * A Curveball: a real situation, four moves, and what each one costs.
+ *
+ * Not a quiz question. No move is simply "wrong" and nothing is scored: the
+ * learner commits to what they would actually do, then sees the cost of all
+ * four, with the best one marked. The point is the reveal, not the grade.
+ */
+export interface CurveballMove {
+  /** 'a' to 'd', in the order the script prints them. */
+  id: string;
+  text: string;
+  /** What this move costs. Shown for every move once one is picked. */
+  cost: string;
+  best: boolean;
+}
+
+export interface Curveball {
+  id: string;
+  title: string;
+  scenario: string;
+  /** The section the reveal links back to, e.g. '1.3'. */
+  source: string;
+  moves: CurveballMove[];
+}
+
 /** One file of a film that was delivered in several. */
 export interface VideoPart {
   /** Direct, streamable URL. A share page is not one. */
@@ -333,16 +358,24 @@ export interface Section {
   videoUrlPrev?: string;
   /** Poster frame shown before playback. */
   posterUrl?: string;
-  /**
-   * The spoken script as one block of prose, shown behind the transcript
-   * toggle on the lesson page.
-   *
-   * Stored rather than assembled from `beats` because the two drift: beats are
-   * the shooting script, broken for production and carrying stage directions,
-   * while this is what was actually said in the final cut. When a section has
-   * been filmed, this is the authority on its words.
+  /*
+   * There is no stored transcript. It is assembled from `beats` by
+   * `sectionTranscript()`, because the beats are generated from the locked
+   * clean-build script (docs/scripts/module-01-clean-build.md) and the build
+   * rules say the transcript is that script *including* everything shown on
+   * screen. A separately stored transcript was how 1.1 came to keep a teaser
+   * the script had cut and drop every overlay and list the film showed.
    */
-  transcript?: string;
+  /**
+   * Practice for a section that teaches by scenario rather than by question.
+   * Rendered as Curveball cards in place of a section quiz; see `Curveball`.
+   */
+  curveballs?: Curveball[];
+  /**
+   * Copy for the "Next up" card when there is no next section to hand off to,
+   * such as the end of a module. Otherwise the card names the next section.
+   */
+  nextUp?: string;
   /**
    * The Apply stage: the real workplace task for this section.
    *

@@ -179,13 +179,11 @@ the quiz is theatre. Below 60%, either the content or the questions are failing.
 
 ## Before you talk to a client at all
 
-Two things from `IP_PUNCH_LIST.md` need a decision first:
+One thing from `IP_PUNCH_LIST.md` still needs a decision first: IP counsel
+sign-off on Module 1 as shipped (item 17 in `MODULE_1_CHANGE_PUNCH_LIST.md`).
 
-1. **D6** — Section 1.6 ships as "Managing in the Moment" with the model named
-   *The Readiness Dial*, because the locked script used a registered trademark
-   four times. Already handled in the build; the course owner should confirm.
-2. **D6e** — the four response verbs *Direct / Coach / Support / Delegate* ship
-   unchanged and are flagged for counsel. A pilot is low-exposure, but a public
-   launch is not.
+The 1.6 framework-terms items that used to sit here (D6, D6e) are retired:
+the Nov 2026 clean build replaced 1.6 with a version that uses no levels and
+no named styles, so there is nothing left for them to cover.
 
-Neither blocks a pilot. Both block a launch.
+Counsel sign-off does not block a pilot. It blocks a launch.

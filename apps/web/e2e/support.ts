@@ -1,5 +1,5 @@
 import { test as base, expect, type Page } from '@playwright/test';
-import type { CoachKey, QuizQuestion, Section } from '@nms/content';
+import type { CoachKey, Curveball, QuizQuestion, Section } from '@nms/content';
 
 /**
  * Shared setup for the lesson suites.
@@ -84,13 +84,29 @@ export async function answerCard(
   await expect(card.locator('[class*="verdict"]').first()).toBeVisible();
 }
 
-/** Plays a section's checks then its whole quiz, correctly. */
+/** Picks a move on one Curveball card and waits for every cost to show. */
+export async function pickMove(page: Page, index: number, moveId: string): Promise<void> {
+  const card = page.locator('[data-card="curveball"]').nth(index);
+  await card.scrollIntoViewIfNeeded();
+  await card.locator(`button[data-move="${moveId}"]`).click();
+  await expect(card.locator('[class*="moveCost"]')).toHaveCount(4);
+}
+
+/** The move the script marks best. */
+export function bestMove(curveball: Curveball): string {
+  return curveball.moves.find((m) => m.best)!.id;
+}
+
+/** Plays a section's checks, then its whole quiz or its Curveballs, as well as possible. */
 export async function completeSection(page: Page, section: Section): Promise<void> {
   for (const [i, question] of checksOf(section).entries()) {
     await answerCard(page, 'check', i, correctIndex(question));
   }
   for (const [i, question] of section.quiz.entries()) {
     await answerCard(page, 'quiz', i, correctIndex(question));
+  }
+  for (const [i, curveball] of (section.curveballs ?? []).entries()) {
+    await pickMove(page, i, bestMove(curveball));
   }
 }
 

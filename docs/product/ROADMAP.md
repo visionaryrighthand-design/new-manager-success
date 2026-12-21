@@ -108,7 +108,7 @@ Each of these is documented where it lives; collected here so nothing gets lost.
 
 | # | Decision | Owner | Where |
 |---|---|---|---|
-| 1 | D6e — rename the four response verbs, or accept the SLII® proximity | IP counsel | `IP_PUNCH_LIST.md` |
+| 1 | IP counsel sign-off on Module 1 as shipped (D6/D6e retired by the Nov 2026 clean build) | IP counsel | `MODULE_1_CHANGE_PUNCH_LIST.md` item 17 |
 | 2 | Accept ~4-minute narration, or commission ~40% more script | Course owner | `MVP_SPEC.md § Runtime` |
 | 3 | Confirm Level 3 sends questions, never raw answers | Course owner | `MVP_SPEC.md § The Corner` |
 | 4 | Do public holidays count toward the 7 business days? | Product | `MVP_SPEC.md § Business days` |

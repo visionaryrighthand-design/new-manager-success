@@ -36,7 +36,16 @@
 
 .card {
   position: relative;
-  height: 100dvh;
+  /*
+   * At least one screen, and taller when the content needs it. A Curveball
+   * after its reveal is a scenario, four moves and four costs, which does not
+   * fit 844px; pinned to exactly one screen with overflow hidden, the top was
+   * clipped under the progress bar and the last move and its cost vanished
+   * under the swipe cue. Scroll snap lets the learner scroll within a card
+   * taller than the screen before it snaps to the next one, so growing is
+   * safe. The cold open and the film stay exactly one screen tall, below.
+   */
+  min-height: 100dvh;
   scroll-snap-align: start;
   scroll-snap-stop: always;
   display: flex;
@@ -932,4 +941,102 @@
   font-size: inherit;
   font-weight: 700;
   cursor: pointer;
+}
+
+/* ---- Transcript: on-screen text ---------------------------------------- */
+
+/* What was shown, set apart from what was said. */
+.transcriptScreen {
+  padding-left: var(--nms-space-3);
+  border-left: 2px solid var(--nms-color-accent);
+  color: var(--nms-color-fg);
+  font-weight: 600;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- Curveball --------------------------------------------------------- */
+
+.curveballTitle {
+  font-family: var(--nms-font-display);
+  font-size: var(--nms-font-h3-size);
+  line-height: var(--nms-font-h3-line);
+  font-weight: var(--nms-font-h3-weight);
+  text-wrap: balance;
+}
+
+.curveballScenario {
+  font-size: var(--nms-font-body-size);
+  line-height: 1.55;
+  color: var(--nms-color-fg-muted);
+}
+
+.moveRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nms-space-2);
+}
+
+/* The best move is marked in the success colour; the learner's own move, if
+   different, is outlined in the accent. Nothing is coloured as an error. */
+.moveBest {
+  border-color: var(--nms-color-success);
+  background: color-mix(in srgb, var(--nms-color-success) 16%, transparent);
+}
+
+.moveMine {
+  border-color: var(--nms-color-accent);
+  box-shadow: inset 0 0 0 1px var(--nms-color-accent);
+}
+
+.moveCost {
+  margin: 0 0 var(--nms-space-1);
+  padding-left: var(--nms-space-4);
+  font-size: var(--nms-font-caption-size);
+  line-height: 1.55;
+  color: var(--nms-color-fg-muted);
+  animation: riseIn var(--nms-duration-base) var(--nms-ease-entrance) both;
+}
+
+.moveCost[data-best] {
+  color: var(--nms-color-fg);
+}
+
+.moveTag {
+  font-weight: 700;
+  color: var(--nms-color-fg);
+}
+
+.curveballSource {
+  align-self: flex-start;
+  font-size: var(--nms-font-caption-size);
+  font-weight: 600;
+  color: var(--nms-color-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- Next up ----------------------------------------------------------- */
+
+.nextHook {
+  font-size: var(--nms-font-body-size);
+  line-height: 1.55;
+  color: var(--nms-color-fg-muted);
+  text-wrap: balance;
+}
+
+/* The cold open and the film are composed for exactly one screen: the film
+   sizes itself to the space left, so these must not grow. */
+.card[data-card='open'],
+.card[data-card='video'] {
+  height: 100dvh;
 }

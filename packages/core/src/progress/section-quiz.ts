@@ -39,7 +39,7 @@ export interface QuizAttemptRow {
 
 /** One row of `activity_events`. */
 export interface ActivityEventRow {
-  type: 'answer_submit' | 'quiz_submit' | 'coach_selected';
+  type: 'answer_submit' | 'quiz_submit' | 'coach_selected' | 'curveball_select';
   module_id: number;
   /** Empty for events that are not about one section, such as picking a coach. */
   section_id: string;
@@ -49,6 +49,14 @@ export interface ActivityEventRow {
   correct?: boolean;
   /** Present on `quiz_submit`. */
   score_pct?: number;
+  /** Present on `curveball_select`: the move picked, 'a' to 'd'. */
+  move_id?: string;
+  /**
+   * Present on `curveball_select`: whether the pick was the move the script
+   * marks best. Recorded, never summed — no move is simply wrong, and a
+   * Curveball score would turn the exercise back into a quiz.
+   */
+  best?: boolean;
   /** Present on `coach_selected`. */
   coach_key?: string;
   /**

@@ -11,8 +11,8 @@ export const section02: Section = {
   number: '1.2',
   title: 'Why Being Great at Your Job Isn’t Enough Anymore',
   subtitle: 'The Doer Trap',
-  durationMinutes: 7,
-  spokenWordCount: 800,
+  durationMinutes: 3,
+  spokenWordCount: 516,
   scriptStatus: 'approved-locked',
   hook: 'The skills that got you promoted are the ones now working against you.',
   keyIdea:
@@ -57,91 +57,101 @@ export const section02: Section = {
   videoUrl:
     'https://rhteswkgmndgijpllvjt.supabase.co/storage/v1/object/public/videos/module-1-2-why-being-great-at-your-job-isn-u2019-rev31-1080x1920-30fps.mp4',
 
+  // Generated from docs/scripts/module-01-clean-build.md by
+  // packages/content/scripts/import-clean-build.mjs. Do not edit by hand:
+  // change the script and re-run the importer.
   beats: [
     {
-      id: 'b1',
-      type: 'avatar',
-      direction: 'full screen, direct to camera',
+      id: "b1",
+      type: "avatar",
+      direction: "full screen, direct to camera",
       speech:
-        "There's an uncomfortable truth that most organizations never talk about when they promote someone into management.\n\nThe very things that made you exceptional as an individual contributor (your speed, your technical expertise, your ability to get things done) those same qualities can work directly against you as a manager.\n\nNot because they're bad qualities. They're not. But the job has fundamentally changed, and the tools that worked in your old role don't fit the new one.",
+        "There's an uncomfortable truth that most organizations never talk about when they promote someone into management.\n\nThe very things that made you exceptional as an individual contributor — your speed, your technical expertise, your ability to get things done — those same qualities can work directly against you as a manager.\n\nNot because they're bad qualities. They're not. But the job has fundamentally changed, and the tools that worked in your old role don't fit the new one.",
     },
     {
-      id: 'b2',
-      type: 'avatar',
-      direction: 'full screen',
+      id: "b2",
+      type: "avatar",
+      direction: "full screen",
       speech:
-        'Think about what you were rewarded for before your promotion. You solved problems. You delivered results. You moved fast and produced high-quality work. Your value was your output.',
+        "Think about what you were rewarded for before your promotion. You solved problems. You delivered results. You moved fast and produced high-quality work. Your value was your output.",
     },
     {
-      id: 'b3',
-      type: 'overlay',
-      text: 'Task Leadership. You are measured by what YOU produce.',
-      speech: "That's task leadership. And you were exceptional at it.",
-    },
-    {
-      id: 'b4',
-      type: 'overlay',
-      text: 'People Leadership. You are measured by what your TEAM produces.',
+      id: "b3",
+      type: "overlay",
+      text: "Task Leadership — you are measured by what YOU produce.",
       speech:
-        "People leadership is a different game entirely. Your value is no longer in what you personally produce. It's in what you help your team produce. Your job is not to be the best at the work. Your job is to create the conditions where your team can do their best work.",
+        "That's task leadership. And you were exceptional at it.",
     },
     {
-      id: 'b5',
-      type: 'avatar',
-      direction: 'full screen',
+      id: "b4",
+      type: "overlay",
+      text: "People Leadership — you are measured by what your TEAM produces.",
       speech:
-        "That shift, from doing to enabling, is the single most important transition you will make as a manager.\n\nAnd here's what happens when new managers don't make it. They keep doing. They jump in when things get complicated. They solve problems their team should be solving. They take work back because it's just easier to do it themselves.\n\nWe call this the doer trap. And it creates three problems simultaneously.",
+        "People leadership is a different game entirely. Your value is no longer in what you personally produce — it's in what you help your team produce. Your job is not to be the best at the work. Your job is to create the conditions where your team can do their best work.",
     },
     {
-      id: 'b6',
-      type: 'buildList',
-      direction: 'avatar steps back, items build on screen',
+      id: "b5",
+      type: "avatar",
+      direction: "full screen",
+      speech:
+        "That shift — from doing to enabling — is the single most important transition you will make as a manager.\n\nAnd here's what happens when new managers don't make it. They keep doing. They jump in when things get complicated. They solve problems their team should be solving. They take work back because it's just easier to do it themselves.\n\nWe call this the doer trap. And it creates three problems simultaneously.",
+    },
+    {
+      id: "b6",
+      type: "buildList",
+      direction: "avatar steps back, items build on screen",
       items: [
-        'Problem 1: It creates a bottleneck, everything runs through you.',
-        'Problem 2: It stunts your team’s growth. They learn by doing, not watching.',
-        'Problem 3: It signals you don’t trust them, and a team that feels untrusted stops giving their best.',
+        "Problem 1: It creates a bottleneck — everything runs through you.",
+        "Problem 2: It stunts your team's growth — they learn by doing, not watching.",
+        "Problem 3: It signals you don't trust them — and a team that feels untrusted stops giving their best.",
       ],
     },
-    { id: 'b7', type: 'hold', text: 'All three visible' },
     {
-      id: 'b8',
-      type: 'avatar',
-      direction: 'full screen',
-      speech: "So if great managers aren't doing the work, what are they doing?",
+      id: "b7",
+      type: "hold",
+      text: "all three visible briefly",
     },
     {
-      id: 'b9',
-      type: 'buildList',
-      direction: 'avatar steps back, items build on screen',
+      id: "b8",
+      type: "avatar",
+      direction: "full screen",
+      speech:
+        "So if great managers aren't doing the work — what are they doing?",
+    },
+    {
+      id: "b9",
+      type: "buildList",
+      direction: "avatar steps back, items build on screen",
       items: [
-        'Building clarity, everyone knows what success looks like.',
-        'Removing obstacles, clearing the path so their team can perform.',
-        'Developing people, coaching, feedback, growth conversations.',
-        'Making decisions, priorities, resources, when to step in and when to step back.',
+        "Building clarity — everyone knows what success looks like.",
+        "Removing obstacles — clearing the path so their team can perform.",
+        "Developing people — coaching, feedback, growth conversations.",
+        "Making decisions — priorities, resources, when to step in and when to step back.",
       ],
     },
-    { id: 'b10', type: 'hold', text: 'All four visible' },
     {
-      id: 'b11',
-      type: 'avatar',
-      direction: 'full screen',
+      id: "b10",
+      type: "hold",
+      text: "all four visible briefly",
+    },
+    {
+      id: "b11",
+      type: "avatar",
+      direction: "full screen",
       speech:
         "None of those things show up in a task list. None of them produce something you can point to at the end of the day. But over time, they are what determine whether your team thrives or struggles.\n\nHere's what should give you confidence if you're feeling uncertain right now.\n\nGreat management is not a personality trait. It's not something you either have or you don't.",
     },
-    { id: 'b12', type: 'moment', text: 'Management is a skill. And it can be learned.' },
     {
-      id: 'b13',
-      type: 'avatar',
-      direction: 'full screen',
-      speech:
-        "Nobody is born knowing how to run a one-on-one meeting, deliver a hard performance conversation, or delegate effectively. These are things you learn. The managers who struggle aren't the ones who lack talent. They're the ones who were never given the tools.\n\nThat's what's changing right now.\n\nBefore your promotion, a great day meant you finished your work and hit your numbers. In your new role, a great day is one where your team made progress, your people felt clear and supported, and you created the conditions for them to succeed.\n\nWhen you start measuring your success by the success of your team, everything changes.\n\nThat's the shift. That's the job.",
+      id: "b12",
+      type: "moment",
+      text: "Management is a skill. And it can be learned.",
     },
     {
-      id: 'b14',
-      type: 'avatar',
-      direction: 'full screen, direct close',
+      id: "b13",
+      type: "avatar",
+      direction: "full screen",
       speech:
-        'In our next section, we’re going to tackle something that trips up nearly every new manager, what happens to your relationships, your friendships, and your professional identity when you become the boss.',
+        "Nobody is born knowing how to run a one-on-one meeting, deliver a hard performance conversation, or delegate effectively. These are things you learn. The managers who struggle aren't the ones who lack talent — they're the ones who were never given the tools.\n\nThat's what's changing right now.\n\nBefore your promotion, a great day meant you finished your work and hit your numbers. In your new role, a great day is one where your team made progress, your people felt clear and supported, and you created the conditions for them to succeed.\n\nWhen you start measuring your success by the success of your team — everything changes.\n\nThat's the shift. That's the job.",
     },
   ],
 

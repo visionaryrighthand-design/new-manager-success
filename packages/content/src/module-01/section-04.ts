@@ -10,8 +10,8 @@ export const section04: Section = {
   index: 4,
   number: '1.4',
   title: 'Your Energy Sets the Tone',
-  durationMinutes: 7,
-  spokenWordCount: 780,
+  durationMinutes: 3,
+  spokenWordCount: 516,
   scriptStatus: 'approved-locked',
   hook: 'Before you say a word to your team, they have already read you.',
   keyIdea: 'Emotional contagion is real. What you project, your team absorbs.',
@@ -36,7 +36,7 @@ export const section04: Section = {
    */
   apply: {
     id: 'm1-s4-apply',
-    title: 'Run the two-minute pre-game, every day, for a week',
+    title: 'Run your two-minute reset, every day, for a week',
     task:
       'Before every team interaction for five working days: pause, name what you are carrying, decide what you are leaving at the door, and set your intention for what the team needs from you.',
     lookFor: [
@@ -49,85 +49,93 @@ export const section04: Section = {
       'What did you notice about your own energy this week, and what did your team get because of it?',
   },
 
+  // Generated from docs/scripts/module-01-clean-build.md by
+  // packages/content/scripts/import-clean-build.mjs. Do not edit by hand:
+  // change the script and re-run the importer.
   beats: [
     {
-      id: 'b1',
-      type: 'avatar',
-      direction: 'full screen, direct to camera',
+      id: "b1",
+      type: "avatar",
+      direction: "full screen, direct to camera",
       speech:
-        "Before you ever say a word to your team, they've already read you.\n\nThe moment you walk through the door, or join the call, your team is picking up on signals. Your posture. Your expression. The pace of your words. Whether you seem distracted or present. Whether you seem tense or calm.\n\nAs a manager, you are always on. And whether you intend it or not, what you project gets absorbed by the people around you.",
-    },
-    { id: 'b2', type: 'overlay', text: 'Emotional Contagion' },
-    {
-      id: 'b3',
-      type: 'avatar',
-      direction: 'full screen',
-      speech:
-        "Emotional contagion is the phenomenon where one person's emotional state spreads to those around them, often without anyone realizing it's happening.\n\nYou've felt it before. You walk into a room and immediately sense the tension without anyone saying a word. Or you're around someone whose energy is calm and focused and you feel yourself settle.\n\nAs a manager, you are the most contagious person in the room. Your mood doesn't stay with you, it travels. Directly to your team.",
+        "Before you ever say a word to your team, they've already read you.\n\nThe moment you walk through the door — or join the call — your team is picking up on signals. Your posture. Your expression. The pace of your words. Whether you seem distracted or present. Whether you seem tense or calm.\n\nAs a manager, you are always on. And whether you intend it or not, what you project gets absorbed by the people around you.",
     },
     {
-      id: 'b4',
-      type: 'avatar',
-      direction: 'full screen',
-      speech:
-        "Think about the manager who arrives stressed, distracted, and short with people. Maybe they're dealing with something real, a difficult conversation with their own boss, a bad morning, a problem they can't stop thinking about.\n\nBut here's what happens on the other side of that energy.",
+      id: "b2",
+      type: "overlay",
+      text: "Emotional Contagion",
     },
     {
-      id: 'b5',
-      type: 'buildList',
-      direction: 'avatar steps back, items build on screen',
+      id: "b3",
+      type: "avatar",
+      direction: "full screen",
+      speech:
+        "Emotional contagion is the phenomenon where one person's emotional state spreads to those around them — often without anyone realizing it's happening.\n\nYou've felt it before. You walk into a room and immediately sense the tension without anyone saying a word. Or you're around someone whose energy is calm and focused and you feel yourself settle.\n\nAs a manager, you are the most contagious person in the room. Your mood doesn't stay with you — it travels. Directly to your team.",
+    },
+    {
+      id: "b4",
+      type: "avatar",
+      direction: "full screen",
+      speech:
+        "Think about the manager who arrives stressed, distracted, and short with people. Maybe they're dealing with something real — a difficult conversation with their own boss, a bad morning, a problem they can't stop thinking about.\n\nBut here's what happens on the other side of that energy.",
+    },
+    {
+      id: "b5",
+      type: "buildList",
+      direction: "avatar steps back, items build on screen",
       items: [
-        'Team members read the tension and become hesitant to bring up problems.',
-        'Questions go unasked. Issues go unreported.',
-        'Productivity drops as people try to stay out of the way.',
-        'The mood of the whole team shifts, without a single word about what’s wrong.',
+        "Team members read the tension and become hesitant to bring up problems.",
+        "Questions go unasked. Issues go unreported.",
+        "Productivity drops as people try to stay out of the way.",
+        "The mood of the whole team shifts — without a single word about what's wrong.",
       ],
     },
-    { id: 'b6', type: 'hold', text: 'All four visible' },
     {
-      id: 'b7',
-      type: 'avatar',
-      direction: 'full screen',
+      id: "b6",
+      type: "hold",
+      text: "all four visible briefly",
+    },
+    {
+      id: "b7",
+      type: "avatar",
+      direction: "full screen",
       speech:
-        "And here's the thing, none of that was intentional. The manager didn't plan to create that effect. But it happened anyway.\n\nThis is why self-awareness is not a soft skill for managers. It is a leadership responsibility.",
+        "And here's the thing — none of that was intentional. The manager didn't plan to create that effect. But it happened anyway.\n\nThis is why self-awareness is not a soft skill for managers. It is a leadership responsibility.",
     },
     {
-      id: 'b8',
-      type: 'moment',
-      text: 'You can’t manage others effectively until you can manage yourself first.',
+      id: "b8",
+      type: "moment",
+      text: "You can't manage others effectively until you can manage yourself first.",
     },
     {
-      id: 'b9',
-      type: 'avatar',
-      direction: 'full screen',
+      id: "b9",
+      type: "avatar",
+      direction: "full screen",
       speech:
-        "Now let's be clear about something. This is not about performing happiness you don't feel. It's not about being fake, pretending everything is great when it isn't, or putting on a show.\n\nYour team can see through that too, and inauthenticity erodes trust just as fast as negativity does.\n\nWhat this is about is being intentional. Taking a moment before you engage your team to check in with yourself, reset if you need to, and show up as a leader rather than as a reaction.\n\nHere's a simple pre-game routine that high-performing managers use.",
+        "Now let's be clear about something. This is not about performing happiness you don't feel. It's not about being fake, pretending everything is great when it isn't, or putting on a show.\n\nYour team can see through that too — and inauthenticity erodes trust just as fast as negativity does.\n\nWhat this is about is being intentional. Taking a moment before you engage your team to check in with yourself, reset if you need to, and show up as a leader rather than as a reaction.\n\nHere's a simple pre-game routine that high-performing managers use. Call it your two-minute reset.",
     },
     {
-      id: 'b10',
-      type: 'buildList',
-      direction: 'avatar steps back, items build on screen',
+      id: "b10",
+      type: "buildList",
+      direction: "avatar steps back, items build on screen",
       items: [
-        'Pause before you walk in or join the call. Two minutes is enough.',
-        'Name what you’re carrying. Stress, frustration, distraction, acknowledge it to yourself.',
-        'Decide what you’re leaving at the door. Not suppressing it, just not bringing it into the room.',
-        'Set your intention for the interaction. What does your team need from you right now?',
+        "Pause before you walk in or join the call. Two minutes is enough.",
+        "Name what you're carrying. Stress, frustration, distraction — acknowledge it to yourself.",
+        "Decide what you're leaving at the door. Not suppressing it — just not bringing it into the room.",
+        "Set your intention for the interaction. What does your team need from you right now?",
       ],
     },
-    { id: 'b11', type: 'hold', text: 'All four visible' },
     {
-      id: 'b12',
-      type: 'avatar',
-      direction: 'full screen',
+      id: "b11",
+      type: "hold",
+      text: "all four visible briefly",
+    },
+    {
+      id: "b12",
+      type: "avatar",
+      direction: "full screen",
       speech:
         "That routine takes less than two minutes. But it changes everything about how you show up.\n\nYour team is not responsible for your emotional state. You are. And the investment you make in managing your own energy pays dividends in team morale, trust, and performance every single day.\n\nThe best leaders are not the ones who never have a bad day. They're the ones whose team rarely knows they did.",
-    },
-    {
-      id: 'b13',
-      type: 'avatar',
-      direction: 'full screen, direct close',
-      speech:
-        'In our next section, we’re going to go deeper on the skill that underpins everything we just talked about, Emotional Intelligence. What it actually is, why it matters more for managers than almost anyone else, and how to develop it deliberately.',
     },
   ],
 

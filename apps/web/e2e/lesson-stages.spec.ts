@@ -24,7 +24,7 @@ test.describe('the four stages', () => {
     await expect(lessonPage.locator('[data-card="quiz"]').first()).toContainText(/practice · 1 of/i);
   });
 
-  test('the lesson ends result → apply → reinforce, and exits only at the end', async ({
+  test('the lesson ends result → apply → reinforce → next up, and exits only at the end', async ({
     lessonPage,
   }) => {
     const section = await fetchSection(lessonPage, SECTION_ID);
@@ -35,7 +35,7 @@ test.describe('the four stages', () => {
     const order = await lessonPage.evaluate(() =>
       [...document.querySelectorAll('[data-card]')].map((el) => (el as HTMLElement).dataset.card),
     );
-    expect(order.slice(-3)).toEqual(['result', 'apply', 'reinforce']);
+    expect(order.slice(-4)).toEqual(['result', 'apply', 'reinforce', 'next']);
 
     const result = lessonPage.locator('[data-card="result"]');
     await result.scrollIntoViewIfNeeded();
@@ -44,9 +44,13 @@ test.describe('the four stages', () => {
     await expect(result.getByRole('button', { name: 'Try again' })).toBeVisible();
     await expect(result).toContainText(/now put it to work/i);
 
-    const reinforce = lessonPage.locator('[data-card="reinforce"]');
-    await reinforce.scrollIntoViewIfNeeded();
-    const next = reinforce.getByRole('link', { name: /next section/i });
+    // Reinforce no longer exits; the Next up card does, and says where to.
+    await expect(lessonPage.locator('[data-card="reinforce"] a')).toHaveCount(0);
+    const nextCard = lessonPage.locator('[data-card="next"]');
+    await nextCard.scrollIntoViewIfNeeded();
+    await expect(nextCard).toContainText(/next up/i);
+    await expect(nextCard).toContainText('1.2');
+    const next = nextCard.getByRole('link', { name: /start 1\.2/i });
     await expect(next).toBeVisible();
     await expect(next).toHaveAttribute('href', '/learn/m1-s2');
   });

@@ -2,6 +2,7 @@ export * from './types.js';
 export * from './coaches.js';
 export { course, exams } from './course.js';
 export { module01 } from './module-01/index.js';
+export { parseCleanBuild, type CleanBuildSection } from './clean-build.js';
 
 import { course } from './course.js';
 import type { CoachKey } from './coaches.js';
@@ -194,12 +195,13 @@ export function sectionVideos(section: Section): string[] {
  */
 export function sectionReinforcement(
   section: Section,
-): { recall: QuizQuestion; managerPrompt: string; dueInDays: number } | undefined {
+): { recall?: QuizQuestion; managerPrompt: string; dueInDays: number } | undefined {
   if (!section.apply) return undefined;
   // The last question, not the first: it covers the end of the film, which is
-  // the part a learner is least likely to have retained a week later.
+  // the part a learner is least likely to have retained a week later. A
+  // section practised through Curveballs has no question to return, and still
+  // has a task for someone to ask about.
   const recall = section.quiz[section.quiz.length - 1];
-  if (!recall) return undefined;
   return {
     recall,
     managerPrompt: section.apply.managerPrompt,
@@ -218,37 +220,103 @@ export function isFilmed(section: Section): boolean {
 }
 
 /**
- * How long the lesson's film runs, in whole minutes, for the cold open.
+ * How long the lesson runs, in whole minutes, for the cold open.
  *
- * Derived from the narration rather than read from `durationMinutes`, which
- * is the target from the script header and says 7 for every section in
- * Module 1 — a planning figure, not a runtime. The estimate gives 1.1 three
- * minutes against a real cut of 2:54, so it tracks the finished films closely
- * enough to tell a learner what they are committing to.
+ * The script's own figure, from the "~N minutes" line under each heading of
+ * the clean build. It used to be estimated from word count because
+ * `durationMinutes` held a planning target (7 for every section) rather than
+ * a runtime; the clean build replaced those with the real lengths.
  */
 export function sectionMinutes(section: Section): number {
-  return Math.max(1, Math.round(estimateSectionSeconds(section) / 60));
+  return Math.max(1, Math.round(section.durationMinutes));
 }
 
 /**
- * The lesson's words, for the transcript panel.
+ * The house rule on em dashes, applied wherever script text is displayed.
  *
- * Prefers `section.transcript` — the final cut, verbatim — and falls back to
- * assembling the shooting script from the beats.
+ * The clean-build script is stored verbatim, dashes and all, so it stays
+ * diffable against the document it came from. On screen, the dash becomes
+ * the punctuation the sentence needs — the rule recorded as deviation D7.
+ * Doing it here, once, keeps the stored copy honest and the shown copy
+ * consistent; removing the rule is deleting one call.
  *
- * The two are not the same thing and the caller is told which it got. A
- * shooting script is what was written; a transcript is what was said, after
- * the edit moved things and the presenter changed a word. Presenting the
- * first as the second would be quietly wrong on every section that has not
- * been through an edit yet, so `isFinal` exists to let the UI say so.
+ * - "Label — rest" with a short label and no colon reads as a label: colon.
+ * - "Question? — rest" keeps the question mark and starts a new sentence.
+ * - Every other dash, paired or single, becomes a comma.
  */
-export function sectionTranscript(section: Section): { text: string; isFinal: boolean } {
-  if (section.transcript) return { text: section.transcript, isFinal: true };
-  const text = section.beats
-    .map((beat) => beat.speech?.trim())
-    .filter((speech): speech is string => Boolean(speech))
-    .join('\n\n');
-  return { text, isFinal: false };
+export function displayText(text: string): string {
+  return text
+    .split('\n')
+    .map((line) => {
+      let out = line;
+      const first = out.indexOf(' — ');
+      // A label reading needs exactly one dash: two make a parenthetical
+      // ("the culture you build — or allow — in those early months"), and a
+      // colon there would break the sentence in half.
+      const single = first > 0 && out.indexOf(' — ', first + 3) === -1;
+      if (single) {
+        const head = out.slice(0, first);
+        const tail = out.slice(first + 3);
+        const words = head.trim().split(/\s+/).length;
+        // "Set clear expectations — and hold them" continues the sentence;
+        // a conjunction after the dash means comma, not label.
+        const continues = /^(and|but|or|so|then|because|which|while|yet)\b/i.test(tail);
+        if (!head.includes(':') && !/[.?!]$/.test(head) && words <= 5 && !continues) {
+          out = `${head}: ${tail}`;
+        }
+      }
+      out = out.replace(/([?!.]) — (\S)/g, (_m, mark: string, next: string) => `${mark} ${next.toUpperCase()}`);
+      out = out.replace(/ — (?=\S)/g, ', ');
+      out = out.replace(/ —$/g, ',');
+      return out;
+    })
+    .join('\n');
+}
+
+export interface TranscriptBlock {
+  /**
+   * `speech` is what is said. `screen` is what is shown — overlays, list
+   * items, full-screen moments — which the build rules require in the
+   * transcript too, and which the UI sets apart so a reader can tell them
+   * from narration.
+   */
+  kind: 'speech' | 'screen';
+  text: string;
+}
+
+/**
+ * The lesson's words, in order: everything said and everything shown.
+ *
+ * Built from the beats, which are generated from the locked clean-build
+ * script. Holds are stage directions and are left out; every other beat
+ * contributes what it puts in front of the learner. Script text passes
+ * through `displayText()` here, so callers get it ready to render.
+ */
+export function sectionTranscript(section: Section): { blocks: TranscriptBlock[]; text: string } {
+  const blocks: TranscriptBlock[] = [];
+  const speech = (value?: string) => {
+    for (const para of (value ?? '').split(/\n\n+/)) {
+      const t = para.trim();
+      if (t) blocks.push({ kind: 'speech', text: displayText(t) });
+    }
+  };
+  for (const beat of section.beats) {
+    switch (beat.type) {
+      case 'overlay':
+      case 'moment':
+        if (beat.text) blocks.push({ kind: 'screen', text: displayText(beat.text) });
+        speech(beat.speech);
+        break;
+      case 'buildList':
+        for (const item of beat.items ?? []) blocks.push({ kind: 'screen', text: displayText(item) });
+        break;
+      case 'hold':
+        break;
+      default:
+        speech(beat.speech);
+    }
+  }
+  return { blocks, text: blocks.map((b) => b.text).join('\n\n') };
 }
 
 /**
@@ -380,8 +448,23 @@ export function validateContent(): string[] {
   }
 
   for (const section of allSections()) {
-    if (section.quiz.length === 0) {
-      problems.push(`${section.number}: has no quiz, and a lesson is a video and a quiz`);
+    const curveballs = section.curveballs ?? [];
+    if (section.quiz.length === 0 && curveballs.length === 0) {
+      problems.push(`${section.number}: has no practice — neither a quiz nor Curveballs`);
+    }
+    for (const cb of curveballs) {
+      // Four moves, one best, every move costed: the reveal is the lesson, and
+      // a move with no cost shown is a move the learner learns nothing from.
+      if (cb.moves.length !== 4) problems.push(`${section.number}/${cb.id}: ${cb.moves.length} moves, expected 4`);
+      const best = cb.moves.filter((m) => m.best).length;
+      if (best !== 1) problems.push(`${section.number}/${cb.id}: ${best} best moves, expected exactly 1`);
+      for (const m of cb.moves) {
+        if (!m.cost) problems.push(`${section.number}/${cb.id}/${m.id}: move has no cost`);
+      }
+      if (!cb.scenario) problems.push(`${section.number}/${cb.id}: no scenario`);
+      if (!allSections().some((other) => other.number === cb.source)) {
+        problems.push(`${section.number}/${cb.id}: links to ${cb.source}, which does not exist`);
+      }
     }
 
     // Watch, Practice, Apply, Reinforce. A section without an Apply task is

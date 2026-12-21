@@ -12,61 +12,25 @@ decisions quickly instead of reading twelve modules cold.
 
 ---
 
-## D6 — "Situational Leadership" in Module 1.6 · **OPEN · affects shipped content**
+## D6, D6a–D6f — framework terms in Module 1.6 · **RETIRED · superseded by the Nov 2026 clean build**
 
-**What.** The locked April 2026 script titles section 1.6 *"Situational
-Leadership — One Style Doesn't Fit All"* and uses the term four times: in the
-title, in an on-screen `[TEXT OVERLAY]`, and twice in narration. Section 1.5
-forward-references it, and the 1.8 review recap names it again.
+The April 2026 script named section 1.6 after a trademarked situational
+framework and taught it as four numbered levels with four named response
+styles. D6 through D6f recorded the stopgap: a retitle, an original model
+name, and the knock-on edits in 1.5's teaser and 1.8's recap.
 
-**Why it matters.** Situational Leadership® is a registered trademark of the
-Center for Leadership Studies. Its use as the *name of a training module* — on
-screen, in a course sold commercially — is the highest-exposure kind of use.
-This sits in exactly the same category as D4 and D5, which the outline already
-flags.
+The Nov 2026 clean-build script (`docs/scripts/module-01-clean-build.md`)
+replaces 1.6 in full. It has no levels, no grid and no named styles — just
+the idea in plain terms: read skill and confidence, on this task, right now.
+The 1.5 teaser and the old 1.8 recap line are gone from the script too. So
+there is nothing left for these deviations to describe, and their records
+are removed from the section files rather than kept as history. The
+analysis that led here is in git, at any commit before this one.
 
-**Why the outline already agrees.** The August 2026 outline, which supersedes
-the April script header, retitles this section **"Managing in the Moment"** and
-refers to *"the Module 1.6 dial"* in section 3.2. So the decision to move off
-the mark appears to have already been taken; the locked script simply predates
-it.
-
-**What ships now.** Section 1.6 is titled **"Managing in the Moment"** with the
-subtitle *"One style doesn't fit all"* retained from the original. The
-four-level model is named **The Readiness Dial** — original, and consistent with
-the outline's own "dial" language. Every substantive idea in the locked script
-is unchanged.
-
-**Recorded changes.** Seven, machine-readable, in `Section.scriptDeviations`:
-
-| Ref | Section | Change |
-|-----|-----|--------|
-| D6  | 1.5 | Forward-reference to the mark removed from narration |
-| D6a | 1.6 | Section title → "Managing in the Moment" |
-| D6b | 1.6 | On-screen overlay → "The Readiness Dial" |
-| D6c | 1.6 | Narration: framework named as The Readiness Dial |
-| D6d | 1.6 | Narration: "the model gives you a simple question" → named originally |
-| D6e | 1.6 | **No change made** — flagged for review (see below) |
-| D6f | 1.8 | Review recap line updated to match D6a |
-
-Run `npm run report:ip -w @nms/content` for the full before/after text of
-each. A test asserts the term appears nowhere in shipped content.
-
-**D6e — the open question for counsel.** The four-level readiness ladder and
-the paired response verbs **Direct / Coach / Support / Delegate** ship
-*unchanged*. The underlying idea — that leadership style should vary with a
-person's skill and confidence on a specific task — is not protectable. But that
-specific four-style set is closely associated with SLII® (Blanchard), and the
-four-quadrant readiness ladder with Situational Leadership®.
-
-If counsel wants more distance, the cheapest change is renaming the four
-responses without touching a word of their descriptions. Suggested originals:
-**Show / Build / Back / Release**. This is a one-line change in
-`packages/content/src/module-01/section-06.ts` plus two quiz options.
-
-**Decision needed from:** course owner + IP counsel.
-
----
+**Still open, and not ours to close:** IP counsel sign-off on Module 1 as
+shipped, before public launch — item 17 in `MODULE_1_CHANGE_PUNCH_LIST.md`.
+**Standing rule:** don't reintroduce a framework's vocabulary into 1.6 —
+levels, quadrants, named styles — without that sign-off.
 
 ## D5 — The feedback model in Module 4 · **OPEN · not yet scripted**
 
@@ -79,8 +43,9 @@ The underlying three-part structure is not protectable and is widely taught. It
 is the *name and the acronym* that need to be original. Name it before drafting
 4.2 — retrofitting a name into locked scripts is what created D6.
 
-**Suggested approach:** name it in the same family as The Readiness Dial so the
-course's own vocabulary compounds. Module 3.2 already cross-references the dial;
+**Suggested approach:** name it in plain, original terms, the way the Nov 2026
+1.6 describes "the dial" without a branded model behind it, so the course's own
+vocabulary compounds. Module 3.2 already cross-references the dial;
 a consistent naming system makes the whole programme feel authored rather than
 assembled.
 

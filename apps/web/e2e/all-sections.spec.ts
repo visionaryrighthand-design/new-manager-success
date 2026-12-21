@@ -36,15 +36,19 @@ for (const sectionId of SECTION_IDS) {
     await expect(open).toBeVisible();
     await expect(open).toContainText(/swipe up/i);
     await expect(open).toContainText(/\d+\s*min/i);
-    await expect(open).toContainText(String(section.quiz.length));
+    const practice = section.quiz.length + (section.curveballs?.length ?? 0);
+    await expect(open).toContainText(String(practice));
+    // A section that is filmed, in one file or several, says so. Read from
+    // the label itself: card text concatenates with no spaces between nodes.
+    const minutesLabel = open.locator('ul').first().locator('li span').first();
+    await expect(minutesLabel).toHaveText(videoUrlsOf(section).length > 0 ? 'watch' : 'read');
 
     /* Watch: a film, or the script in its place. Never an empty frame. */
     const videos = videoUrlsOf(section);
     const videoCard = lessonPage.locator('[data-card="video"]').first();
     if (videos.length > 0) {
       await expect(lessonPage.locator('video').first()).toHaveAttribute('src', videos[0]!);
-      const label = section.transcript ? /^transcript/i : /^script/i;
-      await expect(lessonPage.getByRole('button', { name: label }).first()).toBeVisible();
+      await expect(lessonPage.getByRole('button', { name: /^transcript/i }).first()).toBeVisible();
     } else {
       await expect(lessonPage.locator('video')).toHaveCount(0);
       await expect(videoCard).toContainText(/not filmed yet/i);
@@ -53,42 +57,56 @@ for (const sectionId of SECTION_IDS) {
       expect(text.replace(/\s+/g, ' ').length).toBeGreaterThan(400);
     }
 
-    /* Practice: checks gate the parts behind them, then the quiz. */
+    /* Practice: checks gate the parts behind them, then the quiz or the Curveballs. */
     await completeSection(lessonPage, section);
     if (checksOf(section).length > 0) {
       await expect(lessonPage.locator('[data-card="video"]')).toHaveCount(videos.length);
     }
     await expect(lessonPage.locator('[data-card="quiz"]')).toHaveCount(section.quiz.length);
-
-    /* Result: a perfect run scores 100 and records exactly one attempt. */
-    const result = lessonPage.locator('[data-card="result"]');
-    await result.scrollIntoViewIfNeeded();
-    await expect(result).toContainText('100%');
-    await expect(result).toContainText('+50 XP');
+    await expect(lessonPage.locator('[data-card="curveball"]')).toHaveCount(section.curveballs?.length ?? 0);
 
     const attempts = await readStore<{ scope: string; section_id: string }>(
       lessonPage,
       'nms.quiz_attempts',
     );
-    expect(attempts).toHaveLength(1);
-    expect(attempts[0]).toMatchObject({ scope: 'section', section_id: sectionId });
+    if (section.quiz.length > 0) {
+      /* Result: a perfect run scores 100 and records exactly one attempt. */
+      const result = lessonPage.locator('[data-card="result"]');
+      await result.scrollIntoViewIfNeeded();
+      await expect(result).toContainText('100%');
+      await expect(result).toContainText('+50 XP');
+      expect(attempts).toHaveLength(1);
+      expect(attempts[0]).toMatchObject({ scope: 'section', section_id: sectionId });
+    } else {
+      // Curveballs are never scored, so there is no result card and no attempt.
+      await expect(lessonPage.locator('[data-card="result"]')).toHaveCount(0);
+      expect(attempts).toHaveLength(0);
+    }
 
-    /* Apply and Reinforce close the lesson, and only the last one exits. */
+    /* Apply, Reinforce, then Next up — the only card that leaves the lesson. */
     await expect(lessonPage.locator('[data-card="apply"]')).toHaveCount(1);
-    const reinforce = lessonPage.locator('[data-card="reinforce"]');
-    await reinforce.scrollIntoViewIfNeeded();
-    const next = reinforce.getByRole('link', { name: /next section/i });
-    await expect(next).toHaveCount(sectionId === 'm1-s8' ? 0 : 1);
+    await expect(lessonPage.locator('[data-card="reinforce"]')).toHaveCount(1);
+    await expect(lessonPage.locator('[data-card="reinforce"] a')).toHaveCount(0);
+    const nextCard = lessonPage.locator('[data-card="next"]');
+    await nextCard.scrollIntoViewIfNeeded();
+    const index = SECTION_IDS.indexOf(sectionId);
+    const following = SECTION_IDS[index + 1];
+    const link = nextCard.getByRole('link');
+    await expect(link).toHaveAttribute('href', following ? `/learn/${following}` : '/learn');
 
     expect(pageErrors, `console errors on ${sectionId}`).toEqual([]);
   });
 }
 
-test('every section carries ten questions and an Apply task', async ({ lessonPage }) => {
+test('every section carries its practice and an Apply task', async ({ lessonPage }) => {
   // Cheap, and it fails loudly the moment a section is published short.
   for (const sectionId of SECTION_IDS) {
     const section = await fetchSection(lessonPage, sectionId);
-    expect(section.quiz, `${sectionId} quiz length`).toHaveLength(10);
+    if (section.curveballs?.length) {
+      expect(section.curveballs, `${sectionId} curveballs`).toHaveLength(3);
+    } else {
+      expect(section.quiz, `${sectionId} quiz length`).toHaveLength(10);
+    }
     expect(section.apply, `${sectionId} apply task`).toBeTruthy();
   }
 });

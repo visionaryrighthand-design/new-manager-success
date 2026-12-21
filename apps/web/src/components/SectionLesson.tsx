@@ -7,12 +7,18 @@ import { CoachPicker } from '@/components/CoachPicker';
 import { findCoach, hasCoachVideos, sectionVideoFor, type CoachKey } from '@nms/content';
 import { readCoach, saveCoach } from '@/lib/coach-store';
 import {
+  allSections,
+  displayText,
+  findSection,
+  isFilmed,
   sectionMinutes,
   sectionTranscript,
   sectionReinforcement,
   sectionVideoParts,
+  type Curveball,
   type Section,
   type QuizQuestion,
+  type TranscriptBlock,
 } from '@nms/content';
 import {
   answerSubmitEvent,
@@ -63,7 +69,6 @@ export function SectionLesson({
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [xpAwarded, setXpAwarded] = useState(0);
   const [attemptRecorded, setAttemptRecorded] = useState(false);
-  const [unlocked, setUnlocked] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const priorAttempts = useRef(0);
   const feedRef = useRef<HTMLDivElement>(null);
@@ -103,9 +108,7 @@ export function SectionLesson({
   }, []);
 
   useEffect(() => {
-    const prior = attemptsForSection(section.id);
-    priorAttempts.current = prior.length;
-    setUnlocked(prior.length > 0);
+    priorAttempts.current = attemptsForSection(section.id).length;
   }, [section.id]);
 
   const cards = useMemo(() => buildCards(section, coach), [section, coach]);
@@ -120,9 +123,11 @@ export function SectionLesson({
     [section, answers],
   );
 
-  // Only the section quiz counts towards completion. Knowledge-check answers
-  // live in the same map but are not part of the assessment.
-  const answeredAll = section.quiz.every((q) => answers[q.id]);
+  // Only the section quiz counts towards completion. Knowledge-check and
+  // Curveball answers live in the same map but are not part of the score.
+  // The length check matters: `every` on an empty quiz is true, which would
+  // record a 0% attempt for a Curveball section the moment it loaded.
+  const answeredAll = section.quiz.length > 0 && section.quiz.every((q) => answers[q.id]);
 
   /*
    * The quiz submits itself when the last question is answered. In a feed
@@ -139,7 +144,6 @@ export function SectionLesson({
     setXpAwarded(sectionQuizXp(attemptNumber > 1));
     priorAttempts.current = attemptNumber;
     setAttemptRecorded(true);
-    setUnlocked(true);
   }, [answeredAll, attemptRecorded, section, score.scorePct]);
 
   const choose = useCallback(
@@ -164,6 +168,27 @@ export function SectionLesson({
               at: new Date().toISOString(),
             },
       );
+    },
+    [section],
+  );
+
+  /*
+   * A Curveball pick. Logged, never scored: no move is simply wrong, so the
+   * row records which move and whether it was the one the script marks best,
+   * and nothing adds them up.
+   */
+  const chooseMove = useCallback(
+    (curveball: Curveball, moveId: string) => {
+      setAnswers((prev) => (prev[curveball.id] ? prev : { ...prev, [curveball.id]: moveId }));
+      browserSink.recordEvent({
+        type: 'curveball_select',
+        module_id: section.moduleNumber,
+        section_id: section.id,
+        question_id: curveball.id,
+        move_id: moveId,
+        best: curveball.moves.find((m) => m.id === moveId)?.best === true,
+        at: new Date().toISOString(),
+      });
     },
     [section],
   );
@@ -200,7 +225,9 @@ export function SectionLesson({
   }, [revealed]);
 
   const questionCards = cards.filter((c) => c.kind === 'quiz');
-  const answeredCount = section.quiz.filter((q) => answers[q.id]).length;
+  const curveballs = section.curveballs ?? [];
+  const practiceIds = [...section.quiz.map((q) => q.id), ...curveballs.map((c) => c.id)];
+  const answeredCount = practiceIds.filter((id) => answers[id]).length;
 
   return (
     /* `data-surface="feed"` switches the token set to the dark one. The feed
@@ -221,7 +248,7 @@ export function SectionLesson({
         active={activeIndex}
         label={section.number}
         answered={answeredCount}
-        questions={questionCards.length}
+        questions={practiceIds.length}
         coach={coach}
         onChangeCoach={hasCoachVideos(section) ? () => setSwitching(true) : undefined}
       />
@@ -230,12 +257,7 @@ export function SectionLesson({
         switch (card.kind) {
           case 'open':
             return (
-              <OpenCard
-                key={card.key}
-                index={i}
-                section={section}
-                questionCount={section.quiz.length}
-              />
+              <OpenCard key={card.key} index={i} section={section} />
             );
           case 'video':
             return (
@@ -277,15 +299,23 @@ export function SectionLesson({
             );
           case 'apply':
             return <ApplyCard key={card.key} index={i} section={section} />;
-          case 'reinforce':
+          case 'curveball':
             return (
-              <ReinforceCard
+              <CurveballCard
                 key={card.key}
                 index={i}
-                section={section}
-                nextSectionId={nextSectionId}
-                unlocked={unlocked}
+                curveball={card.curveball}
+                position={card.position}
+                total={card.total}
+                chosen={answers[card.curveball.id]}
+                onChoose={chooseMove}
               />
+            );
+          case 'reinforce':
+            return <ReinforceCard key={card.key} index={i} section={section} />;
+          case 'next':
+            return (
+              <NextUpCard key={card.key} index={i} section={section} nextSectionId={nextSectionId} />
             );
           case 'result':
             return (
@@ -294,8 +324,6 @@ export function SectionLesson({
                 index={i}
                 score={score}
                 xp={xpAwarded}
-                unlocked={unlocked}
-                nextSectionId={nextSectionId}
                 onTryAgain={tryAgain}
               />
             );
@@ -324,12 +352,24 @@ function isCorrect(question: QuizQuestion, optionId: string): boolean {
  * rendered on the cold open, so the model is something the learner is told
  * rather than something only the content model knows.
  */
-const STAGES: ReadonlyArray<{ name: string; what: string }> = [
-  { name: 'Watch', what: 'The film' },
-  { name: 'Practice', what: 'Questions, with answers' },
-  { name: 'Apply', what: 'One real task at work' },
-  { name: 'Reinforce', what: 'It comes back, and someone asks' },
-];
+function stagesFor(section: Section): ReadonlyArray<{ name: string; what: string }> {
+  return [
+    { name: 'Watch', what: 'The film' },
+    {
+      name: 'Practice',
+      what: section.curveballs?.length ? 'Real situations, and what each move costs' : 'Questions, with answers',
+    },
+    { name: 'Apply', what: 'One real task at work' },
+    { name: 'Reinforce', what: 'It comes back, and someone asks' },
+  ];
+}
+
+/** What a section's practice is called, for counts and cues. */
+function practiceNoun(section: Section): { one: string; many: string } {
+  return section.curveballs?.length
+    ? { one: 'scenario', many: 'scenarios' }
+    : { one: 'question', many: 'questions' };
+}
 
 /* ---- Card list --------------------------------------------------------- */
 
@@ -339,11 +379,18 @@ type Card =
   /** A mid-film knowledge check. Answered like a quiz card, not scored like one. */
   | { kind: 'check'; key: string; question: QuizQuestion; position: number; total: number }
   | { kind: 'quiz'; key: string; question: QuizQuestion; position: number }
+  /** A real situation: pick a move, then see what every move costs. Never scored. */
+  | { kind: 'curveball'; key: string; curveball: Curveball; position: number; total: number }
   | { kind: 'result'; key: string }
   /** Apply: the real workplace task. */
   | { kind: 'apply'; key: string }
   /** Reinforce: what comes back, and who asks. */
-  | { kind: 'reinforce'; key: string };
+  | { kind: 'reinforce'; key: string }
+  /**
+   * Next up: the handoff. Replaces the "In our next section…" teaser every
+   * script used to end on, so the film can end where its lesson ends.
+   */
+  | { kind: 'next'; key: string };
 
 function buildCards(section: Section, coach?: CoachKey | null): Card[] {
   const parts = sectionVideoParts(section);
@@ -381,13 +428,26 @@ function buildCards(section: Section, coach?: CoachKey | null): Card[] {
   section.quiz.forEach((question, i) =>
     cards.push({ kind: 'quiz', key: `q-${question.id}`, question, position: i + 1 }),
   );
-  cards.push({ kind: 'result', key: `result-${section.id}` });
+  const curveballs = section.curveballs ?? [];
+  curveballs.forEach((curveball, i) =>
+    cards.push({
+      kind: 'curveball',
+      key: `cb-${curveball.id}`,
+      curveball,
+      position: i + 1,
+      total: curveballs.length,
+    }),
+  );
+  // A score only means something for a quiz. Curveballs have no right
+  // answer to count, so a Curveball section has no result card.
+  if (section.quiz.length > 0) cards.push({ kind: 'result', key: `result-${section.id}` });
   // Watch and Practice are done in the app; Apply happens at work and
   // Reinforce comes back to both. They close the lesson rather than ending it.
   if (section.apply) {
     cards.push({ kind: 'apply', key: `apply-${section.id}` });
     cards.push({ kind: 'reinforce', key: `reinforce-${section.id}` });
   }
+  cards.push({ kind: 'next', key: `next-${section.id}` });
   return cards;
 }
 
@@ -402,6 +462,7 @@ function revealedCount(cards: Card[], answers: Record<string, string>): number {
     const card = cards[i]!;
     const isQuestion = card.kind === 'quiz' || card.kind === 'check';
     if (isQuestion && !answers[card.question.id]) return i + 1;
+    if (card.kind === 'curveball' && !answers[card.curveball.id]) return i + 1;
   }
   return cards.length;
 }
@@ -476,15 +537,9 @@ function SwipeCue({ children = 'Swipe up', loud = false }: { children?: string; 
 
 /* ---- Cards ------------------------------------------------------------- */
 
-function OpenCard({
-  index,
-  section,
-  questionCount,
-}: {
-  index: number;
-  section: Section;
-  questionCount: number;
-}) {
+function OpenCard({ index, section }: { index: number; section: Section }) {
+  const noun = practiceNoun(section);
+  const practiceCount = section.quiz.length + (section.curveballs?.length ?? 0);
   return (
     <section className={styles.card} data-index={index} data-card="open">
       {/* The section number, set huge and dropped behind the type. Cheap to
@@ -506,16 +561,22 @@ function OpenCard({
         <ul className={styles.openMeta}>
           <li>
             <strong>{sectionMinutes(section)} min</strong>
-            <span>{section.videoUrl ? 'watch' : 'read'}</span>
+            {/* isFilmed, not section.videoUrl: a section shot in parts has
+                no videoUrl, and 1.3 was telling learners to "read" a film. */}
+            <span>{isFilmed(section) ? 'watch' : 'read'}</span>
           </li>
           <li>
-            <strong>{questionCount}</strong>
-            <span>questions</span>
+            <strong>{practiceCount}</strong>
+            <span>{practiceCount === 1 ? noun.one : noun.many}</span>
           </li>
-          <li>
-            <strong>+50</strong>
-            <span>XP</span>
-          </li>
+          {/* XP is awarded for finishing a quiz. A Curveball section has no
+              quiz, so it makes no promise it would not keep. */}
+          {section.quiz.length > 0 ? (
+            <li>
+              <strong>+50</strong>
+              <span>XP</span>
+            </li>
+          ) : null}
         </ul>
 
         <p className={styles.openIdea}>{section.keyIdea}</p>
@@ -524,7 +585,7 @@ function OpenCard({
             workplace task is coming watches the film differently from one who
             thinks they are about to be quizzed and released. */}
         <ol className={styles.stageStrip}>
-          {STAGES.map((stage) => (
+          {stagesFor(section).map((stage) => (
             <li key={stage.name}>
               <strong>{stage.name}</strong>
               <span>{stage.what}</span>
@@ -583,11 +644,9 @@ function VideoCard({
            * they would otherwise have watched, then answers the same quiz.
            */
           <div className={styles.scriptFallback}>
-            <p className={styles.scriptNote}>Not filmed yet — here is the script.</p>
+            <p className={styles.scriptNote}>Not filmed yet. Here is the script.</p>
             <div className={styles.scriptBody}>
-              {transcript.text.split('\n\n').map((para, i) => (
-                <p key={i}>{para}</p>
-              ))}
+              <TranscriptBody blocks={transcript.blocks} />
             </div>
           </div>
         )}
@@ -606,7 +665,7 @@ function VideoCard({
             aria-controls={panelId}
             hidden={transcriptOpen}
           >
-            {transcript.isFinal ? 'Transcript' : 'Script'}
+            Transcript
             <span aria-hidden className={styles.chevron}>
               ⌄
             </span>
@@ -621,13 +680,9 @@ function VideoCard({
               out meant a transcript you could open and not close. */}
           <div id={panelId} className={styles.transcriptSheet} hidden={!transcriptOpen}>
             <div className={styles.sheetHead}>
-              {/* Named for what it actually is. Until a section has been
-                  through an edit, this is the script it was shot from, and
-                  calling that a transcript would be a small lie on seven of
-                  the eight sections. */}
-              <span className={styles.sheetTitle}>
-                {transcript.isFinal ? 'Transcript' : 'Script'}
-              </span>
+              {/* The clean-build script defines the transcript as the script
+                  plus everything shown on screen, which is what this holds. */}
+              <span className={styles.sheetTitle}>Transcript</span>
               <button
                 type="button"
                 className={styles.sheetClose}
@@ -637,15 +692,17 @@ function VideoCard({
               </button>
             </div>
             <div className={styles.sheetBody}>
-              {transcript.text.split('\n\n').map((para, i) => (
-                <p key={i}>{para}</p>
-              ))}
+              <TranscriptBody blocks={transcript.blocks} />
             </div>
           </div>
         </>
       ) : null}
 
-      <SwipeCue>{section.videoUrl ? 'Then the questions' : 'To the questions'}</SwipeCue>
+      <SwipeCue>
+        {part < parts
+          ? 'Keep going'
+          : `${url ? 'Then' : 'To'} the ${practiceNoun(section).many}`}
+      </SwipeCue>
     </section>
   );
 }
@@ -751,15 +808,11 @@ function ResultCard({
   index,
   score,
   xp,
-  unlocked,
-  nextSectionId,
   onTryAgain,
 }: {
   index: number;
   score: { scorePct: number; correctCount: number; questionCount: number };
   xp: number;
-  unlocked: boolean;
-  nextSectionId?: string;
   onTryAgain: () => void;
 }) {
   return (
@@ -857,17 +910,7 @@ function ApplyCard({ index, section }: { index: number; section: Section }) {
  * that a question returns later, and that a real person will ask how the task
  * went — only change behaviour if the learner knows they are coming.
  */
-function ReinforceCard({
-  index,
-  section,
-  nextSectionId,
-  unlocked,
-}: {
-  index: number;
-  section: Section;
-  nextSectionId?: string;
-  unlocked: boolean;
-}) {
+function ReinforceCard({ index, section }: { index: number; section: Section }) {
   const reinforcement = sectionReinforcement(section);
   if (!reinforcement) return null;
 
@@ -881,8 +924,9 @@ function ReinforceCard({
           <li>
             <strong>In {reinforcement.dueInDays} working days</strong>
             <span>
-              One question from this section returns, and you will be asked whether the task
-              actually happened.
+              {reinforcement.recall
+                ? 'One question from this section returns, and you will be asked whether the task actually happened.'
+                : 'You will be asked whether the task actually happened.'}
             </span>
           </li>
           <li>
@@ -895,17 +939,179 @@ function ReinforceCard({
         </ul>
 
         <p className={styles.reinforceNote}>
-          Nothing here is marked. The app cannot see your workplace — the point is that a person
+          Nothing here is marked. The app cannot see your workplace. The point is that a person
           you respect asks how it went.
         </p>
+      </div>
+      <SwipeCue>Next up</SwipeCue>
+    </section>
+  );
+}
 
-        {nextSectionId && unlocked ? (
-          <div className={styles.resultActions}>
-            <Link href={`/learn/${nextSectionId}`} className="nms-btn nms-btn--bright">
-              Next section
-            </Link>
-          </div>
+/* ---- Transcript -------------------------------------------------------- */
+
+/**
+ * Everything said, and everything shown, in order.
+ *
+ * On-screen text — overlays, list items, full-screen moments — is set apart
+ * from narration, because the build rules require it in the transcript and a
+ * reader should be able to tell what was on screen from what was spoken.
+ */
+function TranscriptBody({ blocks }: { blocks: TranscriptBlock[] }) {
+  return (
+    <>
+      {blocks.map((block, i) =>
+        block.kind === 'screen' ? (
+          <p key={i} className={styles.transcriptScreen}>
+            <span className={styles.visuallyHidden}>On screen: </span>
+            {block.text}
+          </p>
+        ) : (
+          <p key={i}>{block.text}</p>
+        ),
+      )}
+    </>
+  );
+}
+
+/* ---- Curveball --------------------------------------------------------- */
+
+/**
+ * A real situation, four moves, and what each one costs.
+ *
+ * Commit first, then see everything. Before a pick, only the moves show; after
+ * it, every move's cost appears beneath it, the best one is marked and the
+ * learner's own is labelled. Nothing turns red: no move is simply wrong, and a
+ * Curveball that looked like a failed quiz question would teach the learner to
+ * guess the "right" answer instead of saying what they would actually do.
+ */
+function CurveballCard({
+  index,
+  curveball,
+  position,
+  total,
+  chosen,
+  onChoose,
+}: {
+  index: number;
+  curveball: Curveball;
+  position: number;
+  total: number;
+  chosen?: string;
+  onChoose: (curveball: Curveball, moveId: string) => void;
+}) {
+  const revealed = chosen != null;
+  const source = allSections().find((s) => s.number === curveball.source);
+
+  return (
+    <section
+      className={styles.card}
+      data-index={index}
+      data-card="curveball"
+      data-tint={(position + 1) % 4}
+    >
+      <div className={styles.quizInner}>
+        <p className={styles.checkLabel}>
+          Curveball · {position} of {total}
+        </p>
+        <h2 className={styles.curveballTitle}>{displayText(curveball.title)}</h2>
+        <p className={styles.curveballScenario}>{displayText(curveball.scenario)}</p>
+
+        <div className={styles.options} role="group" aria-label="Your move">
+          {curveball.moves.map((move, i) => {
+            const mine = chosen === move.id;
+            return (
+              <div key={move.id} className={styles.moveRow}>
+                <button
+                  type="button"
+                  className={[
+                    styles.option,
+                    revealed && move.best ? styles.moveBest : '',
+                    mine ? styles.moveMine : '',
+                    revealed && !mine && !move.best ? styles.optionMuted : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  onClick={() => onChoose(curveball, move.id)}
+                  disabled={revealed}
+                  aria-pressed={mine}
+                  data-move={move.id}
+                >
+                  <span className={styles.optionKey}>{String.fromCharCode(65 + i)}</span>
+                  <span className={styles.optionText}>{displayText(move.text)}</span>
+                </button>
+                {revealed ? (
+                  <p className={styles.moveCost} data-best={move.best || undefined}>
+                    {move.best ? <strong className={styles.moveTag}>Best move · </strong> : null}
+                    {mine && !move.best ? <strong className={styles.moveTag}>Your move · </strong> : null}
+                    {displayText(move.cost)}
+                  </p>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+
+        {revealed && source ? (
+          <Link href={`/learn/${source.id}`} className={styles.curveballSource}>
+            From {source.number} · {source.title}
+          </Link>
         ) : null}
+      </div>
+
+      {revealed ? <SwipeCue>{position === total ? 'Put it to work' : 'Next situation'}</SwipeCue> : null}
+    </section>
+  );
+}
+
+/* ---- Next up ----------------------------------------------------------- */
+
+/**
+ * The handoff.
+ *
+ * Every script used to end on "In our next section…". The clean build cut
+ * those teasers so a film ends where its lesson ends, and moved the handoff
+ * here, after the learner has committed to the Apply task rather than before.
+ */
+function NextUpCard({
+  index,
+  section,
+  nextSectionId,
+}: {
+  index: number;
+  section: Section;
+  nextSectionId?: string;
+}) {
+  const next = nextSectionId ? findSection(nextSectionId) : undefined;
+
+  return (
+    <section className={styles.card} data-index={index} data-card="next" data-tint="0">
+      <div className={styles.resultInner}>
+        <p className={styles.stageLabel}>Next up</p>
+        {next ? (
+          <>
+            <h2 className={styles.applyTitle}>
+              {next.number} · {next.title}
+            </h2>
+            <p className={styles.nextHook}>{next.hook}</p>
+            <div className={styles.resultActions}>
+              <Link href={`/learn/${next.id}`} className="nms-btn nms-btn--bright">
+                Start {next.number}
+              </Link>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className={styles.nextHook}>
+              {displayText(section.nextUp ?? `You have finished Module ${section.moduleNumber}.`)}
+            </p>
+            <div className={styles.resultActions}>
+              <Link href="/learn" className="nms-btn nms-btn--bright">
+                Back to Module {section.moduleNumber}
+              </Link>
+            </div>
+          </>
+        )}
       </div>
     </section>
   );

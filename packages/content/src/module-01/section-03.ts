@@ -10,8 +10,8 @@ export const section03: Section = {
   index: 3,
   number: '1.3',
   title: 'The Relationship Reset',
-  durationMinutes: 7,
-  spokenWordCount: 810,
+  durationMinutes: 3,
+  spokenWordCount: 520,
   scriptStatus: 'approved-locked',
   hook: 'Your relationships changed the day you got the title. Whether you wanted them to or not.',
   keyIdea: 'The goal is not to be liked. It is to be trusted and respected.',
@@ -119,97 +119,105 @@ export const section03: Section = {
       'Which working relationship have you had to renegotiate since the promotion, and how did that conversation go?',
   },
 
+  // Generated from docs/scripts/module-01-clean-build.md by
+  // packages/content/scripts/import-clean-build.mjs. Do not edit by hand:
+  // change the script and re-run the importer.
   beats: [
     {
-      id: 'b1',
-      type: 'avatar',
-      direction: 'full screen, direct to camera',
+      id: "b1",
+      type: "avatar",
+      direction: "full screen, direct to camera",
       speech:
-        "If there's one thing that catches new managers completely off guard. It's this.\n\nYour relationships just changed. Whether you wanted them to or not.\n\nThe colleagues you used to vent to. The friends you grabbed lunch with. The peers who felt like teammates. That dynamic has shifted, and how you navigate it will directly affect your ability to lead.",
+        "If there's one thing that catches new managers completely off guard — it's this.\n\nYour relationships just changed. Whether you wanted them to or not.\n\nThe colleagues you used to vent to. The friends you grabbed lunch with. The peers who felt like teammates. That dynamic has shifted — and how you navigate it will directly affect your ability to lead.",
     },
-    { id: 'b2', type: 'overlay', text: 'The Relationship Reset' },
     {
-      id: 'b3',
-      type: 'avatar',
-      direction: 'full screen',
+      id: "b2",
+      type: "overlay",
+      text: "The Relationship Reset",
+    },
+    {
+      id: "b3",
+      type: "avatar",
+      direction: "full screen",
       speech:
-        "Let me be clear about something upfront. This doesn't mean you become cold, distant, or unapproachable. It doesn't mean you stop caring about the people on your team.\n\nWhat it does mean is that the nature of the relationship has changed. And pretending otherwise creates problems, for you, for them, and for the whole team.\n\nOne of the most common mistakes new managers make is trying to maintain the same peer-level friendships with their direct reports after the promotion. The motivation is completely understandable, you don't want things to feel awkward, you want people to like you. But here's the reality.\n\nWhen you're someone's manager, you will sometimes have to deliver feedback they don't want to hear. Make decisions that don't go their way. Hold people accountable. And those things are very hard to do well when you've blurred the line between manager and best friend.",
+        "Let me be clear about something upfront. This doesn't mean you become cold, distant, or unapproachable. It doesn't mean you stop caring about the people on your team.\n\nWhat it does mean is that the nature of the relationship has changed. And pretending otherwise creates problems — for you, for them, and for the whole team.\n\nOne of the most common mistakes new managers make is trying to maintain the same peer-level friendships with their direct reports after the promotion. The motivation is completely understandable — you don't want things to feel awkward, you want people to like you. But here's the reality.\n\nWhen you're someone's manager, you will sometimes have to deliver feedback they don't want to hear. Make decisions that don't go their way. Hold people accountable. And those things are very hard to do well when you've blurred the line between manager and best friend.",
     },
     {
-      id: 'b4',
-      type: 'moment',
-      text: 'The goal is not to be liked. The goal is to be trusted and respected.',
+      id: "b4",
+      type: "moment",
+      text: "The goal is not to be liked. The goal is to be trusted and respected.",
     },
     {
-      id: 'b5',
-      type: 'avatar',
-      direction: 'full screen',
+      id: "b5",
+      type: "avatar",
+      direction: "full screen",
       speech:
-        "And those are built very differently.\n\nApproval-seeking, making decisions based on what will make people like you rather than what's right for the team, is one of the most costly traps a new manager can fall into.",
+        "And those are built very differently.\n\nApproval-seeking — making decisions based on what will make people like you rather than what's right for the team — is one of the most costly traps a new manager can fall into.",
     },
     {
-      id: 'b6',
-      type: 'buildList',
-      direction: 'avatar steps back, items build on screen',
+      id: "b6",
+      type: "buildList",
+      direction: "avatar steps back, items build on screen",
       items: [
-        'Avoided hard conversations.',
-        'Inconsistent standards, different rules for different people.',
-        'Poor decisions made to keep the peace.',
-        'A team that gradually loses confidence in your leadership.',
+        "Avoided hard conversations.",
+        "Inconsistent standards — different rules for different people.",
+        "Poor decisions made to keep the peace.",
+        "A team that gradually loses confidence in your leadership.",
       ],
     },
-    { id: 'b7', type: 'hold', text: 'All four visible' },
     {
-      id: 'b8',
-      type: 'avatar',
-      direction: 'full screen',
+      id: "b7",
+      type: "hold",
+      text: "all four visible briefly",
+    },
+    {
+      id: "b8",
+      type: "avatar",
+      direction: "full screen",
       speech:
         "Over time, a team that senses you're managing relationships instead of managing outcomes will test those limits. Your strongest people will lose respect. And your struggling people will take full advantage of the gap.\n\nSo how do you earn respect instead of seeking approval? Here's what it actually looks like.",
     },
     {
-      id: 'b9',
-      type: 'buildList',
-      direction: 'avatar steps back, items build on screen',
+      id: "b9",
+      type: "buildList",
+      direction: "avatar steps back, items build on screen",
       items: [
-        'Set clear expectations, and hold them consistently for everyone.',
-        'Tell the truth, even when it’s uncomfortable.',
-        'Treat everyone fairly. Favoritism is always visible, even when you think it isn’t.',
-        'Follow through. Every single time.',
+        "Set clear expectations — and hold them consistently for everyone.",
+        "Tell the truth, even when it's uncomfortable.",
+        "Treat everyone fairly. Favoritism is always visible, even when you think it isn't.",
+        "Follow through. Every single time.",
       ],
     },
-    { id: 'b10', type: 'hold', text: 'All four visible' },
     {
-      id: 'b11',
-      type: 'avatar',
-      direction: 'full screen',
-      speech:
-        "Respect is built in small, repeated moments. Every time you follow through on something you said you'd do, that's a deposit. Every time you don't, that's a withdrawal. The balance in that account is your credibility as a manager.\n\nNow here's the distinction that makes all of this manageable.",
-    },
-    { id: 'b12', type: 'overlay', text: 'Friendly ≠ Friendship. Approachable ≠ Peer.' },
-    {
-      id: 'b13',
-      type: 'avatar',
-      direction: 'full screen',
-      speech:
-        "You can be warm without being a confidant. You can be approachable without being a peer. You can genuinely care about your team's goals, challenges, and wellbeing, while still maintaining the professional clarity that makes you an effective leader.\n\nThe most respected managers aren't the ones who kept all their old friendships intact by pretending nothing changed. They're the ones who were honest about the shift and showed up for their team in the ways that actually matter.\n\nOne last thing, and this one is important.\n\nThe tone you set in the first few weeks as a manager is the tone that sticks.",
+      id: "b10",
+      type: "hold",
+      text: "all four visible briefly",
     },
     {
-      id: 'b14',
-      type: 'buildList',
-      direction: 'avatar steps back, items build on screen',
-      items: [
-        'The standards you hold, or don’t hold.',
-        'The conversations you have, or avoid.',
-        'The line you draw, or blur.',
-      ],
-    },
-    { id: 'b15', type: 'hold', text: 'All three visible' },
-    {
-      id: 'b16',
-      type: 'avatar',
-      direction: 'full screen, direct close',
+      id: "b11",
+      type: "avatar",
+      direction: "full screen",
       speech:
-        "These early signals become the culture of your team. And culture is far easier to build intentionally from the start than to repair once the wrong patterns are already in place.\n\nYou don't have to be perfect. But you do have to be deliberate.\n\nIn our next section we're going to talk about something that connects directly to everything we just covered, your energy. How your presence, your mood, and the way you show up each day shapes your team's performance more than almost anything else you'll do as a manager.",
+        "Respect is built in small, repeated moments. Every time you follow through on something you said you'd do — that's a deposit. Every time you don't — that's a withdrawal. The balance in that account is your credibility as a manager.\n\nNow here's the distinction that makes all of this manageable.",
+    },
+    {
+      id: "b12",
+      type: "overlay",
+      text: "Friendly ≠ Friendship. Approachable ≠ Peer.",
+    },
+    {
+      id: "b13",
+      type: "avatar",
+      direction: "full screen",
+      speech:
+        "You can be warm without being a confidant. You can be approachable without being a peer. You can genuinely care about your team's goals, challenges, and wellbeing — while still maintaining the professional clarity that makes you an effective leader.\n\nThe most respected managers aren't the ones who kept all their old friendships intact by pretending nothing changed. They're the ones who were honest about the shift and showed up for their team in the ways that actually matter.",
+    },
+    {
+      id: "b14",
+      type: "avatar",
+      direction: "full screen, direct close",
+      speech:
+        "One last thing. The tone you set in your first few weeks is the tone that sticks.\n\nYou don't have to be perfect. But you do have to be deliberate.",
     },
   ],
 
@@ -337,9 +345,9 @@ export const section03: Section = {
       stem: 'Why does the section say the first few weeks as a manager matter so much?',
       options: [
         { id: 'a', text: 'Because your own manager is watching most closely then', correct: false, feedback: 'The section is about the team, not about being observed.' },
-        { id: 'b', text: 'Because the tone you set in those weeks is the tone that sticks and becomes the team culture', correct: true, feedback: 'The standards you hold, the conversations you have, the line you draw: those early signals become the culture.' },
+        { id: 'b', text: 'Because the tone you set in those weeks is the tone that sticks', correct: true, feedback: 'Which is why the section asks you to be deliberate about it, even though you do not have to be perfect.' },
         { id: 'c', text: 'Because probation periods end after a month', correct: false, feedback: 'The section says nothing about probation.' },
-        { id: 'd', text: 'Because you have the most authority before people get used to you', correct: false, feedback: 'The point is about the durability of early signals, not a window of authority.' },
+        { id: 'd', text: 'Because you have the most authority before people get used to you', correct: false, feedback: 'The point is that the early tone lasts, not that there is a window of authority.' },
       ],
     },
     {

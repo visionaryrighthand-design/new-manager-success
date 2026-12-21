@@ -1,7 +1,11 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import {
   course,
+  displayText,
+  parseCleanBuild,
   feedCards,
   isInteractive,
   contentAdditions,
@@ -42,15 +46,26 @@ describe('Module 1 content', () => {
     }
   });
 
-  test('"Situational Leadership" reaches no learner', () => {
-    // A registered trademark of the Center for Leadership Studies. See D6 in
-    // docs/product/IP_PUNCH_LIST.md; section 1.6 ships as "Managing in the
-    // Moment" with the model named "The Readiness Dial".
-    //
-    // The deviation records quote the original wording, which is the point of
-    // an audit trail, so they are excluded rather than the assertion weakened.
-    const shipped = module01.sections.map(({ scriptDeviations, ...rest }) => rest);
-    assert.equal(JSON.stringify(shipped).toLowerCase().includes('situational leadership'), false);
+  test('no framework vocabulary reaches a learner', () => {
+    // The Nov 2026 clean build replaced 1.6 outright: no levels, no grid, no
+    // named styles. This keeps it that way until IP counsel says otherwise
+    // (MODULE_1_CHANGE_PUNCH_LIST.md, item 17). Deviation records quote
+    // originals, which is the point of an audit trail, so they are excluded.
+    const shipped = JSON.stringify(
+      module01.sections.map(({ scriptDeviations, ...rest }) => rest),
+    ).toLowerCase();
+    for (const term of [
+      'situational leadership',
+      'readiness dial',
+      'level 1',
+      'level 2',
+      'level 3',
+      'level 4',
+      'direct, coach',
+      'coach, support',
+    ]) {
+      assert.equal(shipped.includes(term), false, `"${term}" appears in shipped content`);
+    }
   });
 });
 
@@ -65,7 +80,7 @@ describe('a lesson is a video and then a quiz', () => {
   });
 
   test('the cards between the video and the summary are all quiz questions', () => {
-    for (const section of module01.sections) {
+    for (const section of module01.sections.filter((s) => s.quiz.length > 0)) {
       const middle = feedCards(section).slice(2, -1);
       assert.ok(middle.length > 0, `${section.number}: no questions`);
       assert.ok(
@@ -104,8 +119,9 @@ describe('quizzes', () => {
    */
   const FROM_APPROVED_DOCUMENT = ['1.1', '1.2'];
 
-  test('every section carries the full ten questions', () => {
-    for (const section of module01.sections) {
+  test('every quiz section carries the full ten questions', () => {
+    // 1.8 is practised through Curveballs, per the clean build, not a quiz.
+    for (const section of module01.sections.filter((s) => !s.curveballs?.length)) {
       assert.equal(section.quiz.length, 10, `${section.number}: expected 10 questions`);
     }
   });
@@ -171,7 +187,9 @@ describe('quizzes', () => {
   });
 
   test('no section is left on a short placeholder quiz', () => {
-    const short = module01.sections.filter((r) => r.quiz.length < 10).map((r) => r.number);
+    const short = module01.sections
+      .filter((r) => !r.curveballs?.length && r.quiz.length < 10)
+      .map((r) => r.number);
     assert.deepEqual(short, []);
   });
 
@@ -202,28 +220,10 @@ describe('every section can be delivered as a lesson', () => {
     }
   });
 
-  test('a section with no film falls back to its script, not to nothing', () => {
-    for (const section of module01.sections.filter((s) => !s.videoUrl)) {
-      const { text, isFinal } = sectionTranscript(section);
-      assert.equal(isFinal, false, `${section.number}: claims a final transcript without a film`);
-      assert.ok(text.includes('\n\n'), `${section.number}: script did not assemble into paragraphs`);
-    }
-  });
-
-  test('the words are reported as final only when a transcript was stored', () => {
-    /*
-     * Being filmed is not the same as having a transcript. 1.2 has a cut but
-     * no transcript of it, so what the panel shows is still the shooting
-     * script and it correctly labels itself "Script". This asserts the label
-     * tracks the stored transcript rather than the presence of a film, which
-     * is what an earlier version of this test got wrong.
-     */
-    for (const section of module01.sections) {
-      assert.equal(
-        sectionTranscript(section).isFinal,
-        Boolean(section.transcript),
-        `${section.number}: label does not match what is stored`,
-      );
+  test('a section with no film still has the whole script to show', () => {
+    for (const section of module01.sections.filter((s) => sectionVideos(s).length === 0)) {
+      const { blocks } = sectionTranscript(section);
+      assert.ok(blocks.length > 3, `${section.number}: script did not assemble`);
     }
   });
 
@@ -242,9 +242,10 @@ describe('every section can be delivered as a lesson', () => {
     assert.equal(sectionMinutes(section), 3);
   });
 
-  test('every section has a quiz to follow the film', () => {
+  test('every section has practice to follow the film', () => {
     for (const section of module01.sections) {
-      assert.ok(section.quiz.length > 0, `${section.number}: no questions`);
+      const practice = section.quiz.length + (section.curveballs?.length ?? 0);
+      assert.ok(practice > 0, `${section.number}: neither a quiz nor Curveballs`);
     }
   });
 });
@@ -302,23 +303,133 @@ describe('knowledge checks', () => {
 });
 
 describe('transcripts', () => {
-  test('a filmed lesson stores its transcript', () => {
-    const section = module01.sections.find((r) => r.id === 'm1-s1')!;
-    assert.ok(section.transcript, '1.1 has no transcript');
-  });
+  const textOf = (number: string) =>
+    sectionTranscript(module01.sections.find((r) => r.number === number)!).text;
 
-  test('1.1’s transcript opens and closes on the lines that were recorded', () => {
-    // Guards against a well-meaning reflow trimming the top or tail.
-    const transcript = module01.sections.find((r) => r.id === 'm1-s1')!.transcript!;
+  test('1.1 opens on its first line and ends where the script now ends', () => {
+    const transcript = textOf('1.1');
     assert.match(transcript, /^Congratulations on your promotion\./);
+    // The teaser was cut; the script ends on this line now.
     assert.match(transcript, /Let's keep going\.$/);
   });
 
-  test('1.1’s transcript names all three myths', () => {
-    const transcript = module01.sections.find((r) => r.id === 'm1-s1')!.transcript!;
+  test('on-screen text is in the transcript, not only narration', () => {
+    // Item 16 of the change punch list. The example it gives is the question
+    // at the end of 1.6, which is shown on screen and was being dropped.
+    const s16 = sectionTranscript(module01.sections.find((r) => r.number === '1.6')!);
+    const screen = s16.blocks.filter((b) => b.kind === 'screen').map((b) => b.text);
+    assert.ok(
+      screen.some((t) => t.startsWith('For this task, right now')),
+      '1.6 closing question missing from its transcript',
+    );
+    // Overlays, list items and full-screen moments, for every section.
+    for (const section of module01.sections) {
+      const { blocks } = sectionTranscript(section);
+      const shown = section.beats.filter((b) => b.type === 'overlay' || b.type === 'moment').length
+        + section.beats.reduce((n, b) => n + (b.items?.length ?? 0), 0);
+      assert.equal(
+        blocks.filter((b) => b.kind === 'screen').length,
+        shown,
+        `${section.number}: on-screen text dropped from the transcript`,
+      );
+    }
+  });
+
+  test('1.1 names all three myths', () => {
+    const transcript = textOf('1.1');
     for (const myth of ['Myth #1', 'Myth #2', 'Myth #3']) {
       assert.ok(transcript.includes(myth), `transcript is missing ${myth}`);
     }
+  });
+
+  test('no section ends on a teaser for the next one', () => {
+    // The clean build cut them all; a "Next up" card does the handoff now.
+    for (const section of module01.sections) {
+      const transcript = sectionTranscript(section).text.toLowerCase();
+      for (const teaser of ['in the next section', 'in our next section', 'coming up next']) {
+        assert.equal(transcript.includes(teaser), false, `${section.number}: "${teaser}"`);
+      }
+    }
+  });
+
+  test('no em dash reaches the screen', () => {
+    // House rule D7. Stored script text keeps its dashes so it stays diffable
+    // against the document; displayed text must not.
+    for (const section of module01.sections) {
+      assert.equal(sectionTranscript(section).text.includes('—'), false, `${section.number}`);
+    }
+  });
+});
+
+describe('the em-dash display rule', () => {
+  const cases: Array<[string, string]> = [
+    ['Task Leadership — you are measured by what YOU produce.', 'Task Leadership: you are measured by what YOU produce.'],
+    ['The culture you build — or allow — in those early months.', 'The culture you build, or allow, in those early months.'],
+    ['Set clear expectations — and hold them consistently.', 'Set clear expectations, and hold them consistently.'],
+    ['Can they do this? — their actual skill on this task.', 'Can they do this? Their actual skill on this task.'],
+    ["Your old manager's style was built for their context — not yours.", "Your old manager's style was built for their context, not yours."],
+    ['Problem 1: It creates a bottleneck — everything runs through you.', 'Problem 1: It creates a bottleneck, everything runs through you.'],
+  ];
+  for (const [input, expected] of cases) {
+    test(input.slice(0, 48), () => assert.equal(displayText(input), expected));
+  }
+});
+
+describe('the clean-build script is the authority', () => {
+  /*
+   * "Where this doc and the current app disagree, this doc wins." This makes
+   * that a fact rather than a hope: the section files are generated from the
+   * doc, and this parses it again and fails on any difference. Edit the doc
+   * and forget to run the importer, and this is what tells you.
+   */
+  const findDoc = (): string => {
+    let dir = process.cwd();
+    for (let i = 0; i < 6; i++) {
+      const candidate = join(dir, 'docs/scripts/module-01-clean-build.md');
+      if (existsSync(candidate)) return candidate;
+      dir = resolve(dir, '..');
+    }
+    throw new Error('docs/scripts/module-01-clean-build.md not found above ' + process.cwd());
+  };
+  const doc = parseCleanBuild(readFileSync(findDoc(), 'utf8'));
+
+  test('the doc has all eight sections', () => {
+    assert.deepEqual(doc.map((d) => d.number), module01.sections.map((s) => s.number));
+  });
+
+  for (const scripted of doc) {
+    test(`${scripted.number} matches the doc`, () => {
+      const section = module01.sections.find((s) => s.number === scripted.number)!;
+      const fix = 'run node packages/content/scripts/import-clean-build.mjs';
+      assert.deepEqual(section.beats, scripted.beats, `${scripted.number} beats differ: ${fix}`);
+      assert.equal(section.durationMinutes, scripted.minutes, `${scripted.number} duration`);
+      assert.equal(section.spokenWordCount, scripted.spokenWords, `${scripted.number} word count`);
+      assert.deepEqual(section.curveballs ?? [], scripted.curveballs, `${scripted.number} curveballs differ: ${fix}`);
+      if (scripted.closingCard) assert.equal(section.nextUp, scripted.closingCard);
+    });
+  }
+});
+
+describe('curveballs', () => {
+  const review = module01.sections.find((s) => s.number === '1.8')!;
+
+  test('1.8 is practised through three Curveballs, not a quiz', () => {
+    assert.equal(review.curveballs?.length, 3);
+    assert.equal(review.quiz.length, 0);
+  });
+
+  test('each has four moves, one best, and every move costed', () => {
+    for (const cb of review.curveballs ?? []) {
+      assert.equal(cb.moves.length, 4, cb.id);
+      assert.equal(cb.moves.filter((m) => m.best).length, 1, cb.id);
+      for (const m of cb.moves) assert.ok(m.cost.length > 0, `${cb.id}/${m.id}`);
+    }
+  });
+
+  test('each links back to a section that exists', () => {
+    const numbers = new Set(module01.sections.map((s) => s.number));
+    assert.deepEqual((review.curveballs ?? []).map((c) => c.source), ['1.3', '1.4', '1.6']);
+    for (const cb of review.curveballs ?? []) assert.ok(numbers.has(cb.source), cb.source);
   });
 });
 
