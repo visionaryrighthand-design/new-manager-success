@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { COACHES, findCoach, type CoachKey } from '@nms/content';
+import { findCoach, selectableCoaches, type CoachKey } from '@nms/content';
 import styles from './CoachPicker.module.css';
 
 /**
@@ -60,7 +60,7 @@ export function CoachPicker({
         </header>
 
         <ul className={styles.grid}>
-          {COACHES.map((coach) => {
+          {selectableCoaches().map((coach) => {
             const isSelected = selected === coach.key;
             return (
               <li key={coach.key}>

@@ -4,7 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { CoachPicker } from '@/components/CoachPicker';
-import { findCoach, hasCoachVideos, sectionVideoFor, type CoachKey } from '@nms/content';
+import {
+  effectiveCoach,
+  findCoach,
+  hasCoachVideos,
+  offersCoachChoice,
+  sectionVideoFor,
+  type CoachKey,
+} from '@nms/content';
 import { readCoach, saveCoach } from '@/lib/coach-store';
 import {
   allSections,
@@ -85,7 +92,10 @@ export function SectionLesson({
   const [coach, setCoach] = useState<CoachKey | null | undefined>(undefined);
   const [switching, setSwitching] = useState(false);
 
-  useEffect(() => setCoach(readCoach()), []);
+  // The stored pick only counts while that coach is still on offer. With one
+  // coach filmed for the whole module there is nothing to pick, and everyone
+  // gets the default without being asked.
+  useEffect(() => setCoach(effectiveCoach(readCoach())), []);
 
   useEffect(() => {
     if (coach !== null) return;
@@ -250,7 +260,9 @@ export function SectionLesson({
         answered={answeredCount}
         questions={practiceIds.length}
         coach={coach}
-        onChangeCoach={hasCoachVideos(section) ? () => setSwitching(true) : undefined}
+        onChangeCoach={
+          offersCoachChoice() && hasCoachVideos(section) ? () => setSwitching(true) : undefined
+        }
       />
 
       {cards.slice(0, revealed).map((card, i) => {

@@ -17,11 +17,72 @@ import {
 
 const test = base.extend({});
 
+/**
+ * The coaches the app offers, as the course API reports them: only those
+ * filmed for every filmed section. With fewer than two there is no picker,
+ * so the picker and switching tests below skip themselves and the
+ * one-coach tests run instead. They swap back on their own once a second
+ * coach's set is complete.
+ */
+let offered: string[] = [];
+
+test.beforeAll(async ({ request }) => {
+  const body = (await (await request.get('/api/course')).json()) as { coaches: { offered: string[] } };
+  offered = body.coaches.offered;
+});
+
 test.beforeEach(async ({ page }) => {
   await blockVideoRequests(page);
 });
 
+const noChoice = () => offered.length < 2;
+const NO_CHOICE = 'fewer than two coaches are filmed for the whole module, so there is no picker';
+
+test.describe('one coach filmed: nobody is asked', () => {
+  test.beforeEach(() => test.skip(!noChoice(), 'a choice is on offer'));
+
+  test('a new learner goes straight into the lesson and gets Steve', async ({ page }) => {
+    await page.goto('/learn/m1-s1');
+    await expect(page.locator('video').first()).toHaveAttribute('src', /-Steve\.mp4$/);
+    await expect(page).toHaveURL(/\/learn\/m1-s1$/);
+    // Nothing to change, so nothing offering to change it.
+    await expect(page.locator('body')).not.toContainText('Coach:');
+    await expect(page.getByRole('button', { name: 'Change' })).toHaveCount(0);
+  });
+
+  test('a learner who picked another coach earlier gets Steve too', async ({ page }) => {
+    await page.addInitScript(
+      ([key]) => window.localStorage.setItem(key, 'riley'),
+      [COACH_STORAGE_KEY] as const,
+    );
+    await page.goto('/learn/m1-s1');
+    await expect(page.locator('video').first()).toHaveAttribute('src', /-Steve\.mp4$/);
+  });
+
+  test('an old link to the picker carries on to where it was going', async ({ page }) => {
+    await page.goto('/coach?next=%2Flearn%2Fm1-s2');
+    await expect(page).toHaveURL(/\/learn\/m1-s2$/);
+    await expect(page.locator('[data-coach]')).toHaveCount(0);
+  });
+
+  test('?next= still cannot bounce off-site', async ({ page }) => {
+    await page.goto('/coach?next=https://example.com/evil');
+    await expect(page).toHaveURL(/^http:\/\/localhost:3000\/learn$/);
+  });
+
+  test('no pick is recorded, because nobody picked', async ({ page }) => {
+    await page.goto('/learn/m1-s1');
+    await expect(page.locator('video').first()).toBeAttached();
+    const picks = (await readStore<{ type: string }>(page, 'nms.activity_events')).filter(
+      (e) => e.type === 'coach_selected',
+    );
+    expect(picks).toHaveLength(0);
+  });
+});
+
 test.describe('picking a coach', () => {
+  test.beforeEach(() => test.skip(noChoice(), NO_CHOICE));
+
   test('a learner with no coach is sent to the picker and back again', async ({ page }) => {
     await page.goto('/learn/m1-s1');
     await expect(page).toHaveURL(/\/coach\?next=%2Flearn%2Fm1-s1/);
@@ -107,6 +168,8 @@ test.describe('picking a coach', () => {
 });
 
 test.describe('switching costs no progress', () => {
+  test.beforeEach(() => test.skip(noChoice(), NO_CHOICE));
+
   const switchTo = async (page: Parameters<typeof blockVideoRequests>[0], key: string, name: string) => {
     await page.getByRole('button', { name: 'Change' }).click();
     await page.locator(`[data-coach="${key}"]`).click();

@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import type { CoachKey } from '@nms/content';
+import { offersCoachChoice, type CoachKey } from '@nms/content';
 import { CoachPicker } from '@/components/CoachPicker';
 import { readCoach, saveCoach } from '@/lib/coach-store';
 
@@ -21,18 +21,27 @@ function CoachPage() {
 
   useEffect(() => setCurrent(readCoach()), []);
 
+  // Only ever an in-app path. An absolute URL here would be an open
+  // redirect, and `?next=https://...` is the first thing anyone tries.
+  const next = params.get('next');
+  const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : '/learn';
+  const choice = offersCoachChoice();
+
+  // Fewer than two coaches filmed for the whole module: nothing to choose,
+  // so an old link or bookmark to the picker just carries on.
+  useEffect(() => {
+    if (!choice) router.replace(safeNext);
+  }, [choice, router, safeNext]);
+
   const choose = useCallback(
     (coach: CoachKey) => {
       saveCoach(coach);
-      const next = params.get('next');
-      // Only ever an in-app path. An absolute URL here would be an open
-      // redirect, and `?next=https://...` is the first thing anyone tries.
-      const safe = next && next.startsWith('/') && !next.startsWith('//') ? next : '/learn';
-      router.replace(safe);
+      router.replace(safeNext);
     },
-    [params, router],
+    [router, safeNext],
   );
 
+  if (!choice) return null;
   return <CoachPicker current={current} onChoose={choose} />;
 }
 

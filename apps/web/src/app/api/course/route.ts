@@ -1,5 +1,11 @@
 import { NextResponse } from 'next/server';
-import { course, module01, estimateSectionTotalSeconds } from '@nms/content';
+import {
+  course,
+  module01,
+  estimateSectionTotalSeconds,
+  DEFAULT_COACH,
+  selectableCoaches,
+} from '@nms/content';
 
 /**
  * Course manifest for the mobile app.
@@ -15,6 +21,12 @@ export function GET() {
   return NextResponse.json({
     id: course.id,
     title: course.title,
+    // Which coaches the app may offer: only those filmed for every filmed
+    // section. Fewer than two means no picker, and everyone gets `default`.
+    coaches: {
+      offered: selectableCoaches().map((c) => c.key),
+      default: DEFAULT_COACH,
+    },
     modules: course.modules.map((mod) => ({
       id: mod.id,
       number: mod.number,

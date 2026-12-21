@@ -5,7 +5,7 @@ export { module01 } from './module-01/index.js';
 export { parseCleanBuild, type CleanBuildSection } from './clean-build.js';
 
 import { course } from './course.js';
-import type { CoachKey } from './coaches.js';
+import { COACHES, type Coach, type CoachKey } from './coaches.js';
 import type {
   Beat,
   ContentAddition,
@@ -188,6 +188,52 @@ export function sectionChecks(section: Section): QuizQuestion[] {
 /** Whether the section has any film at all. */
 export function isFilmed(section: Section): boolean {
   return sectionVideos(section).length > 0;
+}
+
+/**
+ * The coach every learner gets when there is no choice to offer: Steve.
+ *
+ * Also the coach the picker is measured against. Every section gets filmed
+ * with this coach first, so it is always the most complete.
+ */
+export const DEFAULT_COACH: CoachKey = 'alex';
+
+/**
+ * The coaches worth offering: those filmed for every section that has film.
+ *
+ * A coach who covers only part of the module is not a real choice. Pick Riley
+ * for 1.1 and the next section would be somebody else, which reads as broken.
+ * So a coach appears on the picker only once their set is complete, and
+ * sections with no film yet (the script shows instead) do not count against
+ * anyone.
+ */
+export function selectableCoaches(sections: readonly Section[] = allSections()): Coach[] {
+  const filmed = sections.filter((s) => isFilmed(s) || hasCoachVideos(s));
+  if (filmed.length === 0) return [];
+  return COACHES.filter((coach) => filmed.every((s) => Boolean(s.videos?.[coach.key])));
+}
+
+/** A choice needs two options. With one or none, the picker is skipped. */
+export function offersCoachChoice(sections?: readonly Section[]): boolean {
+  return selectableCoaches(sections).length >= 2;
+}
+
+/**
+ * The coach a learner actually gets.
+ *
+ * - No choice on offer: the default coach, whatever was stored before. A
+ *   learner who picked Riley back when four were listed gets Steve, because
+ *   Riley's set is not complete.
+ * - A choice on offer: their stored pick if it is still offered, otherwise
+ *   null, which sends them to the picker.
+ */
+export function effectiveCoach(
+  stored: CoachKey | null | undefined,
+  sections?: readonly Section[],
+): CoachKey | null {
+  const offered = selectableCoaches(sections);
+  if (offered.length < 2) return DEFAULT_COACH;
+  return stored && offered.some((c) => c.key === stored) ? stored : null;
 }
 
 /**
