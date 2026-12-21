@@ -320,38 +320,6 @@
   to { transform: translate3d(0, -3%, 0) scale(1.08); }
 }
 
-.openMeta {
-  list-style: none;
-  margin: var(--nms-space-3) 0 0;
-  padding: 0;
-  display: flex;
-  gap: var(--nms-space-3);
-}
-
-.openMeta li {
-  flex: 1 1 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: var(--nms-space-3);
-  border: 1px solid var(--nms-color-border);
-  border-radius: var(--nms-radius-md);
-  background: color-mix(in srgb, var(--nms-color-surface) 70%, transparent);
-  backdrop-filter: blur(6px);
-}
-
-.openMeta strong {
-  font-family: var(--nms-font-display);
-  font-size: var(--nms-font-h3-size);
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.openMeta span {
-  font-size: var(--nms-font-caption-size);
-  color: var(--nms-color-fg-muted);
-}
-
 .openIdea {
   margin-top: var(--nms-space-2);
   padding-left: var(--nms-space-4);
@@ -359,6 +327,14 @@
   font-size: var(--nms-font-caption-size);
   line-height: 1.6;
   color: var(--nms-color-fg-muted);
+}
+
+.openXp {
+  margin-left: var(--nms-space-2);
+  padding: 2px var(--nms-space-2);
+  border-radius: var(--nms-radius-pill);
+  background: var(--nms-color-accent-soft);
+  letter-spacing: 0.04em;
 }
 
 .openEyebrow {

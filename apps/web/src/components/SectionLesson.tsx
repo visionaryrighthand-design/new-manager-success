@@ -362,17 +362,26 @@ function isCorrect(question: QuizQuestion, optionId: string): boolean {
  * rendered on the cold open, so the model is something the learner is told
  * rather than something only the content model knows.
  */
-function stagesFor(section: Section): ReadonlyArray<{ name: string; what: string }> {
+function stagesFor(
+  section: Section,
+): ReadonlyArray<{ key: string; name: string; what: string }> {
+  const minutes = sectionMinutes(section);
+  const curveballs = section.curveballs?.length ?? 0;
+  const questions = section.quiz.length;
   return [
     // A section with no video yet shows its script, so it is read, not watched.
-    isFilmed(section) ? { name: 'Watch', what: 'The video' } : { name: 'Read', what: 'The script' },
+    // isFilmed, not section.videoUrl: a section shot in parts has no videoUrl.
+    isFilmed(section)
+      ? { key: 'watch', name: 'Watch', what: `${minutes}-minute video` }
+      : { key: 'read', name: 'Read', what: `${minutes}-minute script` },
     {
+      key: 'practice',
       name: 'Practice',
-      what: section.curveballs?.length
-        ? 'Real situations, and what each move costs'
-        : 'Questions with feedback',
+      what: curveballs
+        ? `${curveballs} real ${curveballs === 1 ? 'situation' : 'situations'}, and what each move costs`
+        : `${questions} ${questions === 1 ? 'question' : 'questions'} with feedback`,
     },
-    { name: 'Apply', what: 'One real task at work' },
+    { key: 'apply', name: 'Apply', what: 'One real task at work' },
   ];
 }
 
@@ -552,8 +561,6 @@ export function SwipeCue({ children = 'Swipe up', loud = false }: { children?: s
 /* ---- Cards ------------------------------------------------------------- */
 
 function OpenCard({ index, section }: { index: number; section: Section }) {
-  const noun = practiceNoun(section);
-  const practiceCount = section.quiz.length + (section.curveballs?.length ?? 0);
   return (
     <section className={styles.card} data-index={index} data-card="open">
       {/* The section number, set huge and dropped behind the type. Cheap to
@@ -566,41 +573,22 @@ function OpenCard({ index, section }: { index: number; section: Section }) {
       <div className={styles.openInner}>
         <p className={styles.openEyebrow}>
           Section {section.number} · Module {section.moduleNumber}
+          {/* XP is awarded for finishing a quiz. A Curveball section has no
+              quiz, so it makes no promise it would not keep. */}
+          {section.quiz.length > 0 ? <span className={styles.openXp}>+50 XP</span> : null}
         </p>
         <h1 className={styles.openTitle}>{section.title}</h1>
         <p className={styles.openHook}>{section.hook}</p>
 
-        {/* What the next three minutes actually cost and pay. The card was
-            asking for a swipe without saying what was on the other side. */}
-        <ul className={styles.openMeta}>
-          <li>
-            <strong>{sectionMinutes(section)} min</strong>
-            {/* isFilmed, not section.videoUrl: a section shot in parts has
-                no videoUrl, and 1.3 was telling learners to "read" a film. */}
-            <span>{isFilmed(section) ? 'watch' : 'read'}</span>
-          </li>
-          <li>
-            <strong>{practiceCount}</strong>
-            <span>{practiceCount === 1 ? noun.one : noun.many}</span>
-          </li>
-          {/* XP is awarded for finishing a quiz. A Curveball section has no
-              quiz, so it makes no promise it would not keep. */}
-          {section.quiz.length > 0 ? (
-            <li>
-              <strong>+50</strong>
-              <span>XP</span>
-            </li>
-          ) : null}
-        </ul>
-
         <p className={styles.openIdea}>{section.keyIdea}</p>
 
-        {/* The shape of the lesson, stated up front. A learner who knows a
-            workplace task is coming watches the film differently from one who
-            thinks they are about to be quizzed and released. */}
+        {/* The shape of the lesson and what each step costs, stated up
+            front. A learner who knows a workplace task is coming watches the
+            video differently from one who thinks they are about to be
+            quizzed and released. */}
         <ol className={styles.stageStrip}>
           {stagesFor(section).map((stage) => (
-            <li key={stage.name}>
+            <li key={stage.key} data-stage={stage.key}>
               <strong>{stage.name}</strong>
               <span>{stage.what}</span>
             </li>

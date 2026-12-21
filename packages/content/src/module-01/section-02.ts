@@ -40,11 +40,11 @@ export const section02: Section = {
   },
 
   /*
-   * Steve's rev107 (December 2026 re-film, 1080x1920, 30fps): the clean-build
+   * Steve's rev109 (December 2026 re-film, 1080x1920, 30fps): the clean-build
    * script, ending on "That's the shift. That's the job." with no teaser.
    * Steve's coach cut and the main film, so every learner gets it.
    *
-   * The filename truncates the title ("…isn-t-eno-rev107"), so it cannot be
+   * The filename truncates the title ("…isn-t-eno-rev109"), so it cannot be
    * derived from the title. Copy it from storage if it is ever re-uploaded.
    *
    * NOT VERIFIED FROM THE BUILD ENVIRONMENT: supabase.co is blocked by this
@@ -52,13 +52,17 @@ export const section02: Section = {
    * page; this is the public-object URL for the same file.
    */
   videos: {
-    alex: 'https://rhteswkgmndgijpllvjt.supabase.co/storage/v1/object/public/videos/December%202026%20Refilm/module-1-2-why-being-great-at-your-job-isn-t-eno-rev107-1080x1920-30fps.mp4',
+    alex: 'https://rhteswkgmndgijpllvjt.supabase.co/storage/v1/object/public/videos/December%202026%20Refilm/module-1-2-why-being-great-at-your-job-isn-t-eno-rev109-1080x1920-30fps.mp4',
   },
   videoUrl:
-    'https://rhteswkgmndgijpllvjt.supabase.co/storage/v1/object/public/videos/December%202026%20Refilm/module-1-2-why-being-great-at-your-job-isn-t-eno-rev107-1080x1920-30fps.mp4',
-  /** The pre-clean-build cut rev107 replaced (it ends on the teaser). */
+    'https://rhteswkgmndgijpllvjt.supabase.co/storage/v1/object/public/videos/December%202026%20Refilm/module-1-2-why-being-great-at-your-job-isn-t-eno-rev109-1080x1920-30fps.mp4',
+  /**
+   * The cut rev109 replaced: rev107, the first December re-film. Before
+   * that, the pre-clean-build rev31 (`module-1-2-why-being-great-at-your-job-isn-u2019-rev31-1080x1920-30fps.mp4`
+   * in the bucket root), which still ends on the teaser.
+   */
   videoUrlPrev:
-    'https://rhteswkgmndgijpllvjt.supabase.co/storage/v1/object/public/videos/module-1-2-why-being-great-at-your-job-isn-u2019-rev31-1080x1920-30fps.mp4',
+    'https://rhteswkgmndgijpllvjt.supabase.co/storage/v1/object/public/videos/December%202026%20Refilm/module-1-2-why-being-great-at-your-job-isn-t-eno-rev107-1080x1920-30fps.mp4',
 
   // Generated from docs/scripts/module-01-clean-build.md by
   // packages/content/scripts/import-clean-build.mjs. Do not edit by hand:

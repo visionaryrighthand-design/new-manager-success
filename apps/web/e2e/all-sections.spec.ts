@@ -35,13 +35,13 @@ for (const sectionId of SECTION_IDS) {
     const open = lessonPage.locator('[data-card="open"]');
     await expect(open).toBeVisible();
     await expect(open).toContainText(/swipe up/i);
-    await expect(open).toContainText(/\d+\s*min/i);
+    await expect(open).toContainText(/\d+-minute (video|script)/);
     const practice = section.quiz.length + (section.curveballs?.length ?? 0);
     await expect(open).toContainText(String(practice));
     // A section that is filmed, in one file or several, says so. Read from
     // the label itself: card text concatenates with no spaces between nodes.
-    const minutesLabel = open.locator('ul').first().locator('li span').first();
-    await expect(minutesLabel).toHaveText(videoUrlsOf(section).length > 0 ? 'watch' : 'read');
+    const first = open.locator('[data-stage]').first();
+    await expect(first).toHaveAttribute('data-stage', videoUrlsOf(section).length > 0 ? 'watch' : 'read');
 
     /* Watch: a film, or the script in its place. Never an empty frame. */
     const videos = videoUrlsOf(section);

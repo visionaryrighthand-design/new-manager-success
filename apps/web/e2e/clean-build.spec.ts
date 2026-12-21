@@ -89,9 +89,9 @@ test.describe('Curveballs', () => {
   test('a Curveball section promises scenarios, not questions or XP', async ({ lessonPage }) => {
     await lessonPage.goto('/learn/m1-s8');
     const open = lessonPage.locator('[data-card="open"]');
-    await expect(open).toContainText(/3\s*scenarios/i);
+    await expect(open.locator('[data-stage="practice"]')).toContainText(/3 real situations/i);
     await expect(open).not.toContainText('+50');
-    await expect(open).toContainText(/real situations/i);
+    await expect(open).not.toContainText(/questions/i);
   });
 });
 
@@ -140,6 +140,7 @@ test.describe('transcripts carry what was on screen', () => {
 test('a section filmed in parts says "watch", not "read"', async ({ lessonPage }) => {
   // It tested section.videoUrl, which a multi-part section does not have.
   await lessonPage.goto('/learn/m1-s3');
-  const minutesLabel = lessonPage.locator('[data-card="open"] ul').first().locator('li span').first();
-  await expect(minutesLabel).toHaveText('watch');
+  const first = lessonPage.locator('[data-card="open"] [data-stage]').first();
+  await expect(first).toHaveAttribute('data-stage', 'watch');
+  await expect(first).toContainText(/\d+-minute video/);
 });
