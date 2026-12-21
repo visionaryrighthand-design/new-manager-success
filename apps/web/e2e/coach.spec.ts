@@ -42,8 +42,9 @@ test.describe('one coach filmed: nobody is asked', () => {
   test.beforeEach(() => test.skip(!noChoice(), 'a choice is on offer'));
 
   test('a new learner goes straight into the lesson and gets Steve', async ({ page }) => {
+    const section = await fetchSection(page, 'm1-s1');
     await page.goto('/learn/m1-s1');
-    await expect(page.locator('video').first()).toHaveAttribute('src', /-Steve\.mp4$/);
+    await expect(page.locator('video').first()).toHaveAttribute('src', section.videos!.alex!);
     await expect(page).toHaveURL(/\/learn\/m1-s1$/);
     // Nothing to change, so nothing offering to change it.
     await expect(page.locator('body')).not.toContainText('Coach:');
@@ -55,8 +56,9 @@ test.describe('one coach filmed: nobody is asked', () => {
       ([key]) => window.localStorage.setItem(key, 'riley'),
       [COACH_STORAGE_KEY] as const,
     );
+    const section = await fetchSection(page, 'm1-s1');
     await page.goto('/learn/m1-s1');
-    await expect(page.locator('video').first()).toHaveAttribute('src', /-Steve\.mp4$/);
+    await expect(page.locator('video').first()).toHaveAttribute('src', section.videos!.alex!);
   });
 
   test('an old link to the picker carries on to where it was going', async ({ page }) => {

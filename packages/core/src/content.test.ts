@@ -236,8 +236,10 @@ describe('every section can be delivered as a lesson', () => {
   });
 
   test('1.1 reports the three minutes its finished cut actually runs', () => {
-    // The published rev55 cut is 2:54. If the estimator drifts away from the
-    // one section we can check against reality, it is wrong about the rest.
+    // The rev55 cut ran 2:54; the clean-build re-film (rev73) drops the
+    // teaser, so it is a little shorter and still rounds to three. If the
+    // estimator drifts from the one section checked against reality, it is
+    // wrong about the rest.
     const section = module01.sections.find((s) => s.id === 'm1-s1')!;
     assert.equal(sectionMinutes(section), 3);
   });

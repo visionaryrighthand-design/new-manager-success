@@ -40,19 +40,24 @@ export const section02: Section = {
   },
 
   /*
-   * The rev31 cut, 1080x1920. First film for this section, so there is no
-   * videoUrlPrev to keep.
+   * Steve's rev107 (December 2026 re-film, 1080x1920, 30fps): the clean-build
+   * script, ending on "That's the shift. That's the job." with no teaser.
+   * Steve's coach cut and the main film, so every learner gets it.
    *
-   * The filename carries `isn-u2019` where the title has an apostrophe: the
-   * U+2019 was escaped rather than stripped when the file was named. It is
-   * only cosmetic, but it means the slug cannot be derived from the title —
-   * if this file is ever re-uploaded, the name has to be copied from storage
-   * rather than guessed.
+   * The filename truncates the title ("…isn-t-eno-rev107"), so it cannot be
+   * derived from the title. Copy it from storage if it is ever re-uploaded.
    *
    * NOT VERIFIED FROM THE BUILD ENVIRONMENT: supabase.co is blocked by this
-   * container's network policy, so this URL has never been fetched here.
+   * container's network policy. The link supplied was a dashboard preview
+   * page; this is the public-object URL for the same file.
    */
+  videos: {
+    alex: 'https://rhteswkgmndgijpllvjt.supabase.co/storage/v1/object/public/videos/December%202026%20Refilm/module-1-2-why-being-great-at-your-job-isn-t-eno-rev107-1080x1920-30fps.mp4',
+  },
   videoUrl:
+    'https://rhteswkgmndgijpllvjt.supabase.co/storage/v1/object/public/videos/December%202026%20Refilm/module-1-2-why-being-great-at-your-job-isn-t-eno-rev107-1080x1920-30fps.mp4',
+  /** The pre-clean-build cut rev107 replaced (it ends on the teaser). */
+  videoUrlPrev:
     'https://rhteswkgmndgijpllvjt.supabase.co/storage/v1/object/public/videos/module-1-2-why-being-great-at-your-job-isn-u2019-rev31-1080x1920-30fps.mp4',
 
   // Generated from docs/scripts/module-01-clean-build.md by

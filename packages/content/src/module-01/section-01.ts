@@ -38,48 +38,35 @@ export const section01: Section = {
     withinDays: 5,
   },
   /*
-   * The rev55 cut: 1080x1920, 30fps, H.264/AAC, 2:54, captions burned into
-   * the file — which is why the lesson page renders no caption track of its
-   * own.
+   * Film.
    *
-   * Uploaded to the root of the `videos` bucket under its full descriptive
-   * name, not to `m1/s1/rev55.mp4` as originally planned. The URL below is
-   * derived from where the file actually sits.
+   * Steve's rev73 (December 2026 re-film, 1080x1920, 30fps) is the current
+   * cut. It follows the clean-build script: the "In the next section…"
+   * teaser is gone, and the film ends on "Let's keep going." It is both
+   * Steve's coach cut and the main `videoUrl`, so every learner gets it.
+   *
+   * Jordan, Riley and Elena's cuts PREDATE the clean build and still say
+   * the teaser. They are not played today, because the picker is off until
+   * a second coach is filmed for the whole module (see selectableCoaches).
+   * Re-film or trim their 1.1 before that coach's set is called complete.
    *
    * NOT VERIFIED FROM THE BUILD ENVIRONMENT: supabase.co is blocked by this
-   * container's network policy, so this URL has never been fetched here. It
-   * assumes the `videos` bucket is public, which is how the previous cut was
-   * served. If the lesson plays a black frame, check that first.
-   */
-  /*
-   * One cut per coach. Same script, four presenters.
-   *
-   * Filenames are capitalised and case-sensitive, and the `alex` key points
-   * at the Steve file — the key is the stable identifier, the name is copy.
-   *
-   * NOT VERIFIED: the spec asked for a HEAD request on each of these before
-   * writing them down. supabase.co is blocked by this container's network
-   * policy, so all four returned nothing rather than 200. The URLs are built
-   * from the links supplied and follow the public-bucket pattern the other
-   * sections already use, but nobody has confirmed from here that the files
-   * are there or that the bucket is public.
+   * container's network policy, so no URL here has been fetched from here.
    */
   videos: {
-    alex: 'https://rhteswkgmndgijpllvjt.supabase.co/storage/v1/object/public/videos/module-1-1-the-invisible-promotion-Steve.mp4',
-    jordan:
-      'https://rhteswkgmndgijpllvjt.supabase.co/storage/v1/object/public/videos/module-1-1-the-invisible-promotion-Jordan.mp4',
-    riley:
-      'https://rhteswkgmndgijpllvjt.supabase.co/storage/v1/object/public/videos/module-1-1-the-invisible-promotion-Riley.mp4',
-    elena:
-      'https://rhteswkgmndgijpllvjt.supabase.co/storage/v1/object/public/videos/module-1-1-the-invisible-promotion-Elena.mp4',
+    alex: 'https://rhteswkgmndgijpllvjt.supabase.co/storage/v1/object/public/videos/December%202026%20Refilm/module-1-1-the-invisible-promotion-steve-rev73-1080x1920-30fps.mp4',
+    jordan: 'https://rhteswkgmndgijpllvjt.supabase.co/storage/v1/object/public/videos/module-1-1-the-invisible-promotion-Jordan.mp4',
+    riley: 'https://rhteswkgmndgijpllvjt.supabase.co/storage/v1/object/public/videos/module-1-1-the-invisible-promotion-Riley.mp4',
+    elena: 'https://rhteswkgmndgijpllvjt.supabase.co/storage/v1/object/public/videos/module-1-1-the-invisible-promotion-Elena.mp4',
   },
-  /* Fallback for a learner with no coach chosen yet, and the cut that played
-     before the coach versions existed. */
   videoUrl:
-    'https://rhteswkgmndgijpllvjt.supabase.co/storage/v1/object/public/videos/module-1-1-the-invisible-promotion-rev55-1080x1920-30fps.mp4',
-  /** The cut rev55 replaced. Restorable by swapping the two lines above and below. */
+    'https://rhteswkgmndgijpllvjt.supabase.co/storage/v1/object/public/videos/December%202026%20Refilm/module-1-1-the-invisible-promotion-steve-rev73-1080x1920-30fps.mp4',
+  /**
+   * The cut rev73 replaced as the main film. Steve's previous coach cut was
+   * `module-1-1-the-invisible-promotion-Steve.mp4` in the bucket root.
+   */
   videoUrlPrev:
-    'https://rhteswkgmndgijpllvjt.supabase.co/storage/v1/object/public/videos/Heygen%20vids%200822/M1.1_The%20Invisible%20Promotion.mp4',
+    'https://rhteswkgmndgijpllvjt.supabase.co/storage/v1/object/public/videos/module-1-1-the-invisible-promotion-rev55-1080x1920-30fps.mp4',
 
   // Generated from docs/scripts/module-01-clean-build.md by
   // packages/content/scripts/import-clean-build.mjs. Do not edit by hand:
