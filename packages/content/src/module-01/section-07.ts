@@ -26,8 +26,8 @@ export const section07: Section = {
    * Apply: the real workplace task for this section.
    *
    * One task, not a menu. Nothing here is marked — the app cannot see whether
-   * this actually happened — so it states the task precisely, says what doing
-   * it well looks like, and comes back to ask.
+   * this actually happened — so it states the task precisely and says what
+   * doing it well looks like.
    */
   apply: {
     id: 'm1-s7-apply',
@@ -40,8 +40,6 @@ export const section07: Section = {
       'The conversation held once and clearly, not hinted at repeatedly',
     ],
     withinDays: 7,
-    managerPrompt:
-      'What standard have you set for the team that you are finding hardest to hold yourself to?',
   },
 
   // Generated from docs/scripts/module-01-clean-build.md by

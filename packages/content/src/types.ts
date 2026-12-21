@@ -193,17 +193,6 @@ export interface ContentAddition {
 import type { CoachKey } from './coaches.js';
 
 /**
- * The four stages a section moves a learner through.
- *
- * Watch → Practice → Apply → Reinforce. The first two happen in the app in
- * one sitting; the third happens at work, in the days after; the fourth comes
- * back to both. Naming them in the type means a card can say which stage it
- * belongs to, and means a section with no `apply` is visibly missing a stage
- * rather than quietly shorter than the others.
- */
-export type LessonStage = 'watch' | 'practice' | 'apply' | 'reinforce';
-
-/**
  * The Apply stage: one real task, in the learner's own workplace.
  *
  * Deliberately a single task rather than a list of suggestions. A manager who
@@ -213,8 +202,8 @@ export type LessonStage = 'watch' | 'practice' | 'apply' | 'reinforce';
  *
  * Nothing here is marked or scored. The app cannot see whether someone
  * actually delegated anything, and pretending to verify it would be theatre.
- * What the app can do is state the task precisely, say what doing it well
- * looks like, and come back to ask.
+ * What the app can do is state the task precisely and say what doing it well
+ * looks like.
  */
 export interface ApplyTask {
   id: string;
@@ -225,19 +214,10 @@ export interface ApplyTask {
   /** Two or three concrete markers that it was done properly, not just started. */
   lookFor: string[];
   /**
-   * Working days before the Reinforce stage asks about it. Varies by task:
-   * handing over a piece of work can happen this week, changing how you
-   * manage one person needs longer to show anything.
+   * Working days to do it in. Varies by task: handing over a piece of work
+   * can happen this week, changing how you manage one person needs longer.
    */
   withinDays: number;
-  /**
-   * What a Level 3 contact is invited to ask once the task is due.
-   *
-   * This is the "manager feedback" half of Reinforce. It is a question a real
-   * person asks, not a notification: the thing that makes a workplace task
-   * stick is someone the learner respects asking how it went.
-   */
-  managerPrompt: string;
 }
 
 /**
@@ -389,6 +369,24 @@ export interface Section {
   contentAdditions?: ContentAddition[];
 }
 
+/**
+ * The assessment at the end of a module.
+ *
+ * Unlike a section quiz, this one is gated: a pass mark, unlimited retakes,
+ * and answers withheld until the attempt is submitted. A section quiz is
+ * practice and teaches as it goes; a module quiz is the evidence that it
+ * worked, and revealing each answer as it is given would let a retake score
+ * 100% on memory rather than understanding.
+ */
+export interface ModuleQuiz {
+  id: string;
+  moduleNumber: number;
+  title: string;
+  /** Percent correct needed to pass, 0–100. */
+  passingScore: number;
+  questions: QuizQuestion[];
+}
+
 export interface CourseModule {
   id: string;
   number: number;
@@ -400,6 +398,8 @@ export interface CourseModule {
   sections: Section[];
   /** Score required to complete the module, 0–100. */
   passingScore: number;
+  /** The module quiz, once there is one. */
+  quiz?: ModuleQuiz;
 }
 
 export interface Course {

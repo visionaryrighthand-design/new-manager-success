@@ -105,7 +105,8 @@ test.describe('Next up', () => {
     await next.scrollIntoViewIfNeeded();
     await expect(next).toContainText(/complete your module 1 quiz/i);
     expect(await next.innerText()).not.toContain('—');
-    await expect(next.getByRole('link', { name: /back to module 1/i })).toHaveAttribute('href', '/learn');
+    // The closing card's quiz now exists, so the button goes to it.
+    await expect(next.getByRole('link', { name: /take the module 1 quiz/i })).toHaveAttribute('href', '/quiz/m1');
   });
 });
 

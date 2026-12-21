@@ -8,12 +8,12 @@ import { findCoach, hasCoachVideos, sectionVideoFor, type CoachKey } from '@nms/
 import { readCoach, saveCoach } from '@/lib/coach-store';
 import {
   allSections,
+  course,
   displayText,
   findSection,
   isFilmed,
   sectionMinutes,
   sectionTranscript,
-  sectionReinforcement,
   sectionVideoParts,
   type Curveball,
   type Section,
@@ -311,8 +311,6 @@ export function SectionLesson({
                 onChoose={chooseMove}
               />
             );
-          case 'reinforce':
-            return <ReinforceCard key={card.key} index={i} section={section} />;
           case 'next':
             return (
               <NextUpCard key={card.key} index={i} section={section} nextSectionId={nextSectionId} />
@@ -348,7 +346,7 @@ function isCorrect(question: QuizQuestion, optionId: string): boolean {
  * The four stages, in order, as the learner meets them.
  *
  * Watch and Practice happen in the app in one sitting. Apply happens at work
- * in the days after. Reinforce comes back to both. Written here once and
+ * in the days after. Written here once and
  * rendered on the cold open, so the model is something the learner is told
  * rather than something only the content model knows.
  */
@@ -360,7 +358,6 @@ function stagesFor(section: Section): ReadonlyArray<{ name: string; what: string
       what: section.curveballs?.length ? 'Real situations, and what each move costs' : 'Questions, with answers',
     },
     { name: 'Apply', what: 'One real task at work' },
-    { name: 'Reinforce', what: 'It comes back, and someone asks' },
   ];
 }
 
@@ -384,8 +381,6 @@ type Card =
   | { kind: 'result'; key: string }
   /** Apply: the real workplace task. */
   | { kind: 'apply'; key: string }
-  /** Reinforce: what comes back, and who asks. */
-  | { kind: 'reinforce'; key: string }
   /**
    * Next up: the handoff. Replaces the "In our next section…" teaser every
    * script used to end on, so the film can end where its lesson ends.
@@ -441,12 +436,9 @@ function buildCards(section: Section, coach?: CoachKey | null): Card[] {
   // A score only means something for a quiz. Curveballs have no right
   // answer to count, so a Curveball section has no result card.
   if (section.quiz.length > 0) cards.push({ kind: 'result', key: `result-${section.id}` });
-  // Watch and Practice are done in the app; Apply happens at work and
-  // Reinforce comes back to both. They close the lesson rather than ending it.
-  if (section.apply) {
-    cards.push({ kind: 'apply', key: `apply-${section.id}` });
-    cards.push({ kind: 'reinforce', key: `reinforce-${section.id}` });
-  }
+  // Watch and Practice are done in the app; Apply happens at work, and the
+  // Next up card follows it, as the clean-build script specifies.
+  if (section.apply) cards.push({ kind: 'apply', key: `apply-${section.id}` });
   cards.push({ kind: 'next', key: `next-${section.id}` });
   return cards;
 }
@@ -523,7 +515,7 @@ function ProgressBar({
  * caption rather than an instruction. Everywhere else the gesture is already
  * known, so the cue steps back to a hint.
  */
-function SwipeCue({ children = 'Swipe up', loud = false }: { children?: string; loud?: boolean }) {
+export function SwipeCue({ children = 'Swipe up', loud = false }: { children?: string; loud?: boolean }) {
   return (
     <p className={loud ? styles.cueLoud : styles.cue} aria-hidden>
       <span className={styles.cueChevrons}>
@@ -829,7 +821,7 @@ function ResultCard({
           *
           * The result used to carry it, and it sat two cards before the end
           * of the lesson — so the obvious thing to tap took the learner
-          * straight to 1.2 and Apply and Reinforce were never seen. The exit
+          * straight to 1.2 and the Apply step was never seen. The exit
           * now lives on the last card, which is where the lesson actually
           * ends.
           */}
@@ -855,7 +847,7 @@ function ResultCard({
  * Committing is a stored intention, not an achievement. The app cannot see
  * whether anyone delegated anything, so it does not pretend to: what it
  * records is that the learner said they would, and when it falls due. The
- * verification is a person asking, which is the Reinforce card.
+ * verification, if there is to be any, is a person asking.
  */
 function ApplyCard({ index, section }: { index: number; section: Section }) {
   const task = section.apply!;
@@ -895,53 +887,6 @@ function ApplyCard({ index, section }: { index: number; section: Section }) {
             I'll do this
           </button>
         )}
-      </div>
-      <SwipeCue>What happens next</SwipeCue>
-    </section>
-  );
-}
-
-/* ---- Reinforce --------------------------------------------------------- */
-
-/**
- * The Reinforce stage: what comes back, and who asks.
- *
- * Shown rather than hidden because the two things that make the stage work —
- * that a question returns later, and that a real person will ask how the task
- * went — only change behaviour if the learner knows they are coming.
- */
-function ReinforceCard({ index, section }: { index: number; section: Section }) {
-  const reinforcement = sectionReinforcement(section);
-  if (!reinforcement) return null;
-
-  return (
-    <section className={styles.card} data-index={index} data-card="reinforce" data-tint="1">
-      <div className={styles.quizInner}>
-        <p className={styles.stageLabel}>Reinforce · later</p>
-        <h2 className={styles.applyTitle}>This comes back</h2>
-
-        <ul className={styles.reinforceList}>
-          <li>
-            <strong>In {reinforcement.dueInDays} working days</strong>
-            <span>
-              {reinforcement.recall
-                ? 'One question from this section returns, and you will be asked whether the task actually happened.'
-                : 'You will be asked whether the task actually happened.'}
-            </span>
-          </li>
-          <li>
-            <strong>Someone will ask</strong>
-            <span>
-              Your nominated contact gets one question to put to you:
-              <em> “{reinforcement.managerPrompt}”</em>
-            </span>
-          </li>
-        </ul>
-
-        <p className={styles.reinforceNote}>
-          Nothing here is marked. The app cannot see your workplace. The point is that a person
-          you respect asks how it went.
-        </p>
       </div>
       <SwipeCue>Next up</SwipeCue>
     </section>
@@ -1083,6 +1028,9 @@ function NextUpCard({
   nextSectionId?: string;
 }) {
   const next = nextSectionId ? findSection(nextSectionId) : undefined;
+  // At the end of a module, the closing card points at its quiz, if built.
+  const mod = course.modules.find((m) => m.number === section.moduleNumber);
+  const moduleQuiz = mod?.quiz ? { moduleId: mod.id } : undefined;
 
   return (
     <section className={styles.card} data-index={index} data-card="next" data-tint="0">
@@ -1106,9 +1054,15 @@ function NextUpCard({
               {displayText(section.nextUp ?? `You have finished Module ${section.moduleNumber}.`)}
             </p>
             <div className={styles.resultActions}>
-              <Link href="/learn" className="nms-btn nms-btn--bright">
-                Back to Module {section.moduleNumber}
-              </Link>
+              {moduleQuiz ? (
+                <Link href={`/quiz/${moduleQuiz.moduleId}`} className="nms-btn nms-btn--bright">
+                  Take the Module {section.moduleNumber} quiz
+                </Link>
+              ) : (
+                <Link href="/learn" className="nms-btn nms-btn--bright">
+                  Back to Module {section.moduleNumber}
+                </Link>
+              )}
             </div>
           </>
         )}

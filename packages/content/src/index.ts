@@ -180,35 +180,6 @@ export function sectionVideos(section: Section): string[] {
   return sectionVideoParts(section).map((part) => part.url);
 }
 
-/**
- * The Reinforce stage, assembled from what the section already holds.
- *
- * Reinforce is two things: follow-up recall, and a person asking. The recall
- * question is drawn from this section's own quiz rather than written
- * separately, so a learner meets a question they have already answered once —
- * which is the point of spaced retrieval, and which means reinforcement
- * cannot drift away from what was taught. The prompt is the one a Level 3
- * contact is given when the Apply task falls due.
- *
- * Returns undefined for a section with no Apply task, because there is
- * nothing yet to come back about.
- */
-export function sectionReinforcement(
-  section: Section,
-): { recall?: QuizQuestion; managerPrompt: string; dueInDays: number } | undefined {
-  if (!section.apply) return undefined;
-  // The last question, not the first: it covers the end of the film, which is
-  // the part a learner is least likely to have retained a week later. A
-  // section practised through Curveballs has no question to return, and still
-  // has a task for someone to ask about.
-  const recall = section.quiz[section.quiz.length - 1];
-  return {
-    recall,
-    managerPrompt: section.apply.managerPrompt,
-    dueInDays: section.apply.withinDays,
-  };
-}
-
 /** Every mid-film knowledge-check question in the section, in running order. */
 export function sectionChecks(section: Section): QuizQuestion[] {
   return sectionVideoParts(section).flatMap((part) => part.check ?? []);
@@ -467,8 +438,8 @@ export function validateContent(): string[] {
       }
     }
 
-    // Watch, Practice, Apply, Reinforce. A section without an Apply task is
-    // missing a stage, and Reinforce has nothing to come back about.
+    // Every section ends on an Apply step before the Next up card, per the
+    // clean-build script. A section without one is missing that step.
     if (!section.apply) {
       problems.push(`${section.number}: has no Apply task — the lesson stops at Practice`);
     } else {
@@ -512,6 +483,36 @@ export function validateContent(): string[] {
       }
       for (const o of q.options) {
         if (!o.feedback) problems.push(`${section.number}/${q.id}/${o.id}: option has no feedback`);
+      }
+    }
+  }
+
+  /*
+   * Module quizzes: the same rules as any question, plus a pass mark that
+   * means something and sources that point at real sections.
+   */
+  for (const mod of course.modules) {
+    const quiz = mod.quiz;
+    if (!quiz) continue;
+    if (quiz.passingScore <= 0 || quiz.passingScore > 100) {
+      problems.push(`${quiz.id}: pass mark ${quiz.passingScore} is not a percentage`);
+    }
+    if (quiz.passingScore !== mod.passingScore) {
+      problems.push(`${quiz.id}: pass mark ${quiz.passingScore} disagrees with the module's ${mod.passingScore}`);
+    }
+    const ids = new Set<string>();
+    for (const q of quiz.questions) {
+      if (ids.has(q.id)) problems.push(`${quiz.id}: duplicate question id "${q.id}"`);
+      ids.add(q.id);
+      const correct = q.options.filter((o) => o.correct).length;
+      if (correct !== 1) problems.push(`${quiz.id}/${q.id}: expected exactly 1 correct option, found ${correct}`);
+      const expected = q.format === 'true_false' ? 2 : 4;
+      if (q.options.length !== expected) {
+        problems.push(`${quiz.id}/${q.id}: a ${q.format ?? 'multiple_choice'} question takes ${expected} options`);
+      }
+      for (const o of q.options) if (!o.feedback) problems.push(`${quiz.id}/${q.id}/${o.id}: no feedback`);
+      if (!mod.sections.some((s) => s.number === q.source)) {
+        problems.push(`${quiz.id}/${q.id}: source ${q.source} is not a section of this module`);
       }
     }
   }

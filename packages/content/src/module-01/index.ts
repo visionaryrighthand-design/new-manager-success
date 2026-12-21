@@ -7,6 +7,7 @@ import { section05 } from './section-05.js';
 import { section06 } from './section-06.js';
 import { section07 } from './section-07.js';
 import { section08 } from './section-08.js';
+import { module01Quiz } from './module-quiz.js';
 
 /**
  * Module 1 — The Mindset Shift: From Doer to Manager.
@@ -23,6 +24,8 @@ export const module01: CourseModule = {
   // 85% to match the midterm and final exam thresholds in the course outline.
   passingScore: 85,
   sections: [section01, section02, section03, section04, section05, section06, section07, section08],
+  quiz: module01Quiz,
 };
 
 export { section01, section02, section03, section04, section05, section06, section07, section08 };
+export { module01Quiz };

@@ -28,8 +28,8 @@ export const section05: Section = {
    * Apply: the real workplace task for this section.
    *
    * One task, not a menu. Nothing here is marked — the app cannot see whether
-   * this actually happened — so it states the task precisely, says what doing
-   * it well looks like, and comes back to ask.
+   * this actually happened — so it states the task precisely and says what
+   * doing it well looks like.
    */
   apply: {
     id: 'm1-s5-apply',
@@ -42,8 +42,6 @@ export const section05: Section = {
       'What you did instead of your first instinct, and what it changed',
     ],
     withinDays: 7,
-    managerPrompt:
-      'Tell me about a time recently you paused instead of reacting. What did it change?',
   },
 
   /*

@@ -1,12 +1,12 @@
 import { test, expect, fetchSection, correctIndex, answerCard, readStore } from './support';
 
 /**
- * Watch → Practice → Apply → Reinforce.
+ * Watch → Practice → Apply → Next up.
  *
- * The order assertion here is the important one. Apply and Reinforce were
- * built, shipped, and never seen by anyone, because the result card two
- * cards earlier carried the "Next section" link — so the obvious thing to
- * tap left the lesson before the last two stages existed on screen.
+ * The order assertion here is the important one. The Apply step was once
+ * built, shipped, and never seen by anyone, because the result card before
+ * it carried the "Next section" link — so the obvious thing to tap left the
+ * lesson early. The clean-build script puts Next up directly after Apply.
  */
 
 const SECTION_ID = 'm1-s1';
@@ -24,7 +24,7 @@ test.describe('the four stages', () => {
     await expect(lessonPage.locator('[data-card="quiz"]').first()).toContainText(/practice · 1 of/i);
   });
 
-  test('the lesson ends result → apply → reinforce → next up, and exits only at the end', async ({
+  test('the lesson ends result → apply → next up, and exits only at the end', async ({
     lessonPage,
   }) => {
     const section = await fetchSection(lessonPage, SECTION_ID);
@@ -35,7 +35,7 @@ test.describe('the four stages', () => {
     const order = await lessonPage.evaluate(() =>
       [...document.querySelectorAll('[data-card]')].map((el) => (el as HTMLElement).dataset.card),
     );
-    expect(order.slice(-4)).toEqual(['result', 'apply', 'reinforce', 'next']);
+    expect(order.slice(-3)).toEqual(['result', 'apply', 'next']);
 
     const result = lessonPage.locator('[data-card="result"]');
     await result.scrollIntoViewIfNeeded();
@@ -44,8 +44,8 @@ test.describe('the four stages', () => {
     await expect(result.getByRole('button', { name: 'Try again' })).toBeVisible();
     await expect(result).toContainText(/now put it to work/i);
 
-    // Reinforce no longer exits; the Next up card does, and says where to.
-    await expect(lessonPage.locator('[data-card="reinforce"] a')).toHaveCount(0);
+    // Apply does not exit; the Next up card does, and says where to.
+    await expect(lessonPage.locator('[data-card="apply"] a')).toHaveCount(0);
     const nextCard = lessonPage.locator('[data-card="next"]');
     await nextCard.scrollIntoViewIfNeeded();
     await expect(nextCard).toContainText(/next up/i);
@@ -84,19 +84,13 @@ test.describe('the four stages', () => {
     });
   });
 
-  test('Reinforce says what comes back and who will ask', async ({ lessonPage }) => {
+  test('there is no Reinforce stage: it is not in the clean-build script', async ({ lessonPage }) => {
     const section = await fetchSection(lessonPage, SECTION_ID);
     for (const [i, question] of section.quiz.entries()) {
       await answerCard(lessonPage, 'quiz', i, correctIndex(question));
     }
-
-    const reinforce = lessonPage.locator('[data-card="reinforce"]');
-    await reinforce.scrollIntoViewIfNeeded();
-    await expect(reinforce).toContainText(/reinforce · later/i);
-    await expect(reinforce).toContainText(/working days/i);
-    // Knowing a person will ask is the part that changes behaviour, so it is
-    // shown rather than held back as a surprise.
-    await expect(reinforce).toContainText(section.apply!.managerPrompt);
+    await expect(lessonPage.locator('[data-card="reinforce"]')).toHaveCount(0);
+    await expect(lessonPage.locator('body')).not.toContainText(/reinforce · later/i);
   });
 
   test('a commitment survives a reload', async ({ lessonPage }) => {

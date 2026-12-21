@@ -83,16 +83,15 @@ for (const sectionId of SECTION_IDS) {
       expect(attempts).toHaveLength(0);
     }
 
-    /* Apply, Reinforce, then Next up — the only card that leaves the lesson. */
+    /* Apply, then Next up — the only card that leaves the lesson. */
     await expect(lessonPage.locator('[data-card="apply"]')).toHaveCount(1);
-    await expect(lessonPage.locator('[data-card="reinforce"]')).toHaveCount(1);
-    await expect(lessonPage.locator('[data-card="reinforce"] a')).toHaveCount(0);
+    await expect(lessonPage.locator('[data-card="reinforce"]')).toHaveCount(0);
     const nextCard = lessonPage.locator('[data-card="next"]');
     await nextCard.scrollIntoViewIfNeeded();
     const index = SECTION_IDS.indexOf(sectionId);
     const following = SECTION_IDS[index + 1];
     const link = nextCard.getByRole('link');
-    await expect(link).toHaveAttribute('href', following ? `/learn/${following}` : '/learn');
+    await expect(link).toHaveAttribute('href', following ? `/learn/${following}` : '/quiz/m1');
 
     expect(pageErrors, `console errors on ${sectionId}`).toEqual([]);
   });

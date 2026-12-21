@@ -49,9 +49,9 @@ test.describe('lesson feed', () => {
     expect(metrics.height).toBe(844);
   });
 
-  test('the cold open names all four stages', async ({ lessonPage }) => {
+  test('the cold open names the three stages', async ({ lessonPage }) => {
     const open = lessonPage.locator('[data-card="open"]');
-    for (const stage of ['Watch', 'Practice', 'Apply', 'Reinforce']) {
+    for (const stage of ['Watch', 'Practice', 'Apply']) {
       await expect(open).toContainText(stage, { ignoreCase: true });
     }
     await expect(open).toContainText(/swipe up/i);

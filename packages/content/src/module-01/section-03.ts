@@ -101,8 +101,8 @@ export const section03: Section = {
    * Apply: the real workplace task for this section.
    *
    * One task, not a menu. Nothing here is marked — the app cannot see whether
-   * this actually happened — so it states the task precisely, says what doing
-   * it well looks like, and comes back to ask.
+   * this actually happened — so it states the task precisely and says what
+   * doing it well looks like.
    */
   apply: {
     id: 'm1-s3-apply',
@@ -115,8 +115,6 @@ export const section03: Section = {
       'You left with one clear expectation both of you agreed to',
     ],
     withinDays: 7,
-    managerPrompt:
-      'Which working relationship have you had to renegotiate since the promotion, and how did that conversation go?',
   },
 
   // Generated from docs/scripts/module-01-clean-build.md by

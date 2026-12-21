@@ -29,8 +29,8 @@ export const section08: Section = {
    * Apply: the real workplace task for this section.
    *
    * One task, not a menu. Nothing here is marked — the app cannot see whether
-   * this actually happened — so it states the task precisely, says what doing
-   * it well looks like, and comes back to ask.
+   * this actually happened — so it states the task precisely and says what
+   * doing it well looks like.
    */
   apply: {
     id: 'm1-s8-apply',
@@ -43,8 +43,6 @@ export const section08: Section = {
       'A recurring slot in the calendar, with a start date that has already passed or is this week',
     ],
     withinDays: 5,
-    managerPrompt:
-      'What is the one thing you decided to change, and has it actually happened yet?',
   },
 
   // Generated from docs/scripts/module-01-clean-build.md by

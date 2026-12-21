@@ -22,8 +22,8 @@ export const section01: Section = {
    * Apply: the real workplace task for this section.
    *
    * One task, not a menu. Nothing here is marked — the app cannot see whether
-   * this actually happened — so it states the task precisely, says what doing
-   * it well looks like, and comes back to ask.
+   * this actually happened — so it states the task precisely and says what
+   * doing it well looks like.
    */
   apply: {
     id: 'm1-s1-apply',
@@ -36,8 +36,6 @@ export const section01: Section = {
       'One question you will ask, written out in advance',
     ],
     withinDays: 5,
-    managerPrompt:
-      'Which part of the manager job are you least prepared for, and what have you done about it?',
   },
   /*
    * The rev55 cut: 1080x1920, 30fps, H.264/AAC, 2:54, captions burned into

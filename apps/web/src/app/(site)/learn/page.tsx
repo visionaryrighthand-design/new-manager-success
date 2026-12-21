@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { course, module01, estimateSectionTotalSeconds } from '@nms/content';
+import { course, module01, isFilmed, sectionMinutes } from '@nms/content';
 import styles from './learn.module.css';
 
 export const metadata: Metadata = {
@@ -35,9 +35,15 @@ export default function LearnPage() {
                 {section.subtitle ? <span className={styles.sectionSubtitle}>{section.subtitle}</span> : null}
                 <span className={styles.sectionHook}>{section.hook}</span>
                 <span className={styles.sectionTags}>
-                  <span>{Math.round(estimateSectionTotalSeconds(section) / 60)} min</span>
-                  <span>{section.quiz.length} questions</span>
-                  <span>{section.videoUrl ? 'Video ready' : 'Script only'}</span>
+                  <span>{sectionMinutes(section)} min</span>
+                  {/* 1.8 practises through Curveballs: "0 questions" would be wrong. */}
+                  <span>
+                    {section.curveballs?.length
+                      ? `${section.curveballs.length} scenarios`
+                      : `${section.quiz.length} questions`}
+                  </span>
+                  {/* isFilmed, not videoUrl: 1.3 is filmed in two parts. */}
+                  <span>{isFilmed(section) ? 'Video ready' : 'Script only'}</span>
                 </span>
               </span>
               <span className={styles.chevron} aria-hidden>
@@ -47,6 +53,22 @@ export default function LearnPage() {
           </li>
         ))}
       </ol>
+
+      {module01.quiz ? (
+        <Link href={`/quiz/${module01.id}`} className={styles.section} data-module-quiz>
+          <span className={styles.sectionNum}>Quiz</span>
+          <span className={styles.sectionBody}>
+            <span className={styles.sectionTitle}>{module01.quiz.title}</span>
+            <span className={styles.sectionHook}>
+              The whole module, {module01.quiz.questions.length} questions.{' '}
+              {module01.quiz.passingScore}% to pass, unlimited retakes.
+            </span>
+          </span>
+          <span className={styles.chevron} aria-hidden>
+            →
+          </span>
+        </Link>
+      ) : null}
 
       <section className={styles.next}>
         <h2 className={styles.nextTitle}>Coming next</h2>

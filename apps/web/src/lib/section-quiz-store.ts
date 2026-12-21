@@ -57,6 +57,11 @@ export function attemptsForSection(sectionId: string): QuizAttemptRow[] {
   return readAttempts().filter((row) => row.scope === 'section' && row.section_id === sectionId);
 }
 
+/** Attempts already recorded for one module quiz. */
+export function attemptsForModuleQuiz(quizId: string): QuizAttemptRow[] {
+  return readAttempts().filter((row) => row.scope === 'module' && row.quiz_id === quizId);
+}
+
 export const browserSink: SectionQuizSink = {
   recordAttempt(row: QuizAttemptRow) {
     write(ATTEMPTS_KEY, [...readAttempts(), row]);

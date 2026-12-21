@@ -1,4 +1,4 @@
-import type { Section } from '@nms/content';
+import type { ModuleQuiz, QuizQuestion, Section } from '@nms/content';
 import { XP } from './engine.js';
 
 /**
@@ -34,6 +34,13 @@ export interface QuizAttemptRow {
   score_pct: number;
   /** 1 for the first attempt, incrementing on every retake. */
   attempt_number: number;
+  /**
+   * Present on `scope: 'module'` only: whether the attempt met the pass mark.
+   * A section quiz has no pass mark, so it has no verdict to record.
+   */
+  passed?: boolean;
+  /** Present on `scope: 'module'`: which module quiz, e.g. 'm1-quiz'. */
+  quiz_id?: string;
   at: string;
 }
 
@@ -94,13 +101,21 @@ export interface SectionQuizScore {
  * partially completed quiz cannot score 100%.
  */
 export function scoreSectionQuiz(section: Section, answers: readonly AnsweredQuestion[]): SectionQuizScore {
+  return scoreQuestions(section.quiz, answers);
+}
+
+/** Scores answers against any list of questions. Shared by section and module quizzes. */
+export function scoreQuestions(
+  questions: readonly QuizQuestion[],
+  answers: readonly AnsweredQuestion[],
+): SectionQuizScore {
   let correctCount = 0;
-  for (const question of section.quiz) {
+  for (const question of questions) {
     const given = answers.find((a) => a.questionId === question.id);
     const chosen = question.options.find((o) => o.id === given?.optionId);
     if (chosen?.correct) correctCount += 1;
   }
-  const questionCount = section.quiz.length;
+  const questionCount = questions.length;
   return {
     correctCount,
     questionCount,
@@ -166,4 +181,46 @@ export function sectionAttemptRow(
  */
 export function sectionQuizXp(alreadyCompleted: boolean): number {
   return alreadyCompleted ? 0 : XP.sectionCompleted;
+}
+
+/* ---- Module quiz ------------------------------------------------------- */
+
+/**
+ * Whether a module-quiz score passes.
+ *
+ * At or above the pass mark. 85% of 15 questions is 12.75, so in practice a
+ * learner needs 13 right; the comparison is on the rounded percentage the
+ * learner is shown, so what they see and what is decided always agree.
+ */
+export function moduleQuizPassed(quiz: ModuleQuiz, scorePct: number): boolean {
+  return scorePct >= quiz.passingScore;
+}
+
+export function moduleAttemptRow(
+  quiz: ModuleQuiz,
+  scorePct: number,
+  attemptNumber: number,
+  at: Date,
+): QuizAttemptRow {
+  return {
+    scope: 'module',
+    module_id: quiz.moduleNumber,
+    // Not about one section. The quiz is named in quiz_id instead.
+    section_id: '',
+    quiz_id: quiz.id,
+    score_pct: scorePct,
+    attempt_number: attemptNumber,
+    passed: moduleQuizPassed(quiz, scorePct),
+    at: at.toISOString(),
+  };
+}
+
+/**
+ * XP for a module-quiz attempt: the module award, once, on the first pass.
+ *
+ * Not on a failed attempt, and not again on a later pass. Retakes are
+ * unlimited, so paying for each pass would reward failing on purpose.
+ */
+export function moduleQuizXp(passed: boolean, passedBefore: boolean): number {
+  return passed && !passedBefore ? XP.moduleCompleted : 0;
 }

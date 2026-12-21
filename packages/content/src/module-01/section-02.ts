@@ -23,8 +23,8 @@ export const section02: Section = {
    * Apply: the real workplace task for this section.
    *
    * One task, not a menu. Nothing here is marked — the app cannot see whether
-   * this actually happened — so it states the task precisely, says what doing
-   * it well looks like, and comes back to ask.
+   * this actually happened — so it states the task precisely and says what
+   * doing it well looks like.
    */
   apply: {
     id: 'm1-s2-apply',
@@ -37,8 +37,6 @@ export const section02: Section = {
       'A check-in date agreed, instead of you hovering',
     ],
     withinDays: 5,
-    managerPrompt:
-      'What did you hand over this week, and what did you do with the time it freed up?',
   },
 
   /*
